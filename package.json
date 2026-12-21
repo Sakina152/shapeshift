@@ -1,0 +1,18 @@
+{
+  "name": "shapeshift",
+  "version": "0.1.0",
+  "description": "Shapeshift Docs: three linked open agentic websites (docs, concepts desk, study agent).",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "node scripts/build-all.mjs local",
+    "build:prod": "node scripts/build-all.mjs prod",
+    "check": "node scripts/check-all.mjs",
+    "check:prod": "node scripts/check-all.mjs --prod",
+    "serve": "node scripts/serve-all.mjs",
+    "test:actions": "node -e \"require('node:fs').mkdirSync('shots',{recursive:true})\" && node tools/shot.mjs http://127.0.0.1:8090/ shots/actions.png --eval-file tests/actions.browser.js"
+  }
+}
