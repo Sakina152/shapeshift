@@ -41,7 +41,14 @@ export class DocsPage {
     this.updateProgress();
     this.partners = [];
     this.loadPartners();
+    this.showNetworkUrl();
     return this;
+  }
+
+  /** Show this site's network URL, resolved against wherever the page is served. */
+  showNetworkUrl() {
+    const el = this.root.querySelector("#network-url");
+    if (el) el.textContent = new URL("./shapeshift_docs", document.baseURI).href;
   }
 
   // ---------------------------------------------------------------- outline

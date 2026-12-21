@@ -576,6 +576,23 @@ node conformance/check_site.mjs https://your-site.example/</code></pre>
         </div>
       </section>
 
+      <section id="for-sites" class="for-sites" aria-labelledby="for-sites-title">
+        <h2 id="for-sites-title">For other agentic sites and agents</h2>
+        <p>This guide is itself an open agentic website. Another site's agent, or a reader's own agent, can ask it what someone should read: the visitor's browser loads this network after they agree on a consent card, runs it on their own AI key, and gets back a <strong>shaped link</strong> that opens the guide already arranged for that reader.</p>
+        <dl class="site-facts">
+          <dt>Network URL</dt>
+          <dd><code id="network-url">./shapeshift_docs</code></dd>
+          <dt>Front agent</dt>
+          <dd><code>docs_guide</code></dd>
+          <dt>Shared reads</dt>
+          <dd><code>get_page_state</code>, <code>get_section_text</code>, <code>make_shaped_link</code>: the public guide only, open to every site. Nothing about a visitor's page is shared.</dd>
+          <dt>In the browser</dt>
+          <dd id="webmcp-status">Browsers with WebMCP get the guide's reversible actions as tools. This browser does not offer WebMCP.</dd>
+          <dt>Public files</dt>
+          <dd><a href="agent-manifest.json">agent-manifest.json</a>, <a href="shapeshift_docs.network.json">shapeshift_docs.network.json</a></dd>
+        </dl>
+      </section>
+
       <footer class="site-footer">
         <p><strong>Shapeshift Docs</strong> is an independent, unofficial project. Guide content is adapted from the <a href="https://github.com/cognizant-ai-labs/agentic-web" rel="noopener">Open Agentic Web repository</a> and its <a href="https://github.com/cognizant-ai-labs/agentic-web/blob/main/docs/worldwide_agentic_web_mvp_spec.md" rel="noopener">MVP specification</a> (Apache License 2.0), rewritten and reorganised. It is not affiliated with or endorsed by its authors. For the normative text, read the official specification.</p>
       </footer>
