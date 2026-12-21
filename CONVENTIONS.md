@@ -32,11 +32,24 @@ plain `.hocon`.
 
 ## Runtime and skill
 
-- The browser runtime is copied **unchanged** from
-  `../reference-repo/skills/agentify-website/runtime/` into each site's `runtime/` folder.
-- Build and check: `node ../reference-repo/skills/agentify-website/scripts/build_network.mjs <site>/<network>.hocon --manifest <site>/agent-manifest.json [--check]`
-- Serve: `node ../reference-repo/skills/agentify-website/scripts/serve_site.mjs <site> --port <port> --open-as <host>`
-- Check a partner: `node ../reference-repo/skills/agentify-website/scripts/check_partner.mjs <network URL> --origin <caller origin>`
+- The skill is vendored, unchanged, in `vendor/agentify-website/` (see `vendor/README.md`),
+  so the repo builds without `../reference-repo` (for example on Cloudflare).
+- The browser runtime is copied **unchanged** from `vendor/agentify-website/runtime/` into
+  each site's `runtime/` folder. `build-all` fails when a site's copy differs.
+- One command each, from the repo root (or `npm run build|check|serve`):
+  - Build all ready sites: `node scripts/build-all.mjs <local|prod> [--check] [--only docs,concepts,my-agent]`
+    (renders the templates first; sites not started yet are skipped).
+  - Serve all: `node scripts/serve-all.mjs [--only docs,concepts] [--port-offset N]`
+  - Check all: `node scripts/check-all.mjs [--prod] [--only ...] [--files-only]` (build
+    check, partner checks, then the judges' `../reference-repo/conformance/check_site.mjs`).
+- Single tools, when needed:
+  - Build and check: `node vendor/agentify-website/scripts/build_network.mjs <site>/<network>.hocon --manifest <site>/agent-manifest.json [--check]`
+  - Serve: `node vendor/agentify-website/scripts/serve_site.mjs <site> --port <port> --open-as <host>` (add `--host ::1` for `[::1]`)
+  - Check a partner: `node vendor/agentify-website/scripts/check_partner.mjs <network URL> --origin <caller origin>`
+- Never run `build-all.mjs prod` in the shared working tree: the committed generated
+  files are rendered for `local`. Cloudflare renders prod itself (`docs/DEPLOY.md`).
+- Each site has a Cloudflare `_headers` file (CORS on the public agent files); a new site
+  needs one too, with its own network file name.
 - The default router in every manifest is hosted Otari (`https://api.otari.ai/api/v1`,
   model `alibaba/qwen3.8-flash`), since judges have Otari keys. Visitors can pick Google AI
   Studio, Groq or OpenRouter in the runtime's settings panel.
