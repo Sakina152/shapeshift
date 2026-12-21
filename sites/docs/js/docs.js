@@ -406,3 +406,9 @@ const page = new DocsPage().init();
 
 // Docs.page reads the guide; Docs.shaper reshapes it. site-actions.js wraps both.
 export const Docs = { page, shaper: new PageShaper(page) };
+
+// A shaped link from another site's agent reshapes the page as it opens.
+const shapedChanges = Docs.shaper.applyShapeFromUrl();
+if (shapedChanges) {
+  page.setStatus(`Opened shaped for you by your study agent: ${shapedChanges} change${shapedChanges === 1 ? "" : "s"}, each with an Undo. Use "Undo all" to see the original guide.`);
+}

@@ -7,6 +7,8 @@
 // All text the model supplies is inserted with textContent, never as HTML.
 
 import { TERMS } from "./terms.js";
+import { sectionTextOf } from "./guide-text.js";
+import { buildShapedLink, parseShape } from "./shape-link.js";
 
 const MAX_TEXT = 400;
 
@@ -50,14 +52,40 @@ export class PageShaper {
    * :return: {ok, id, title, text} or a refusal.
    */
   getSectionText(sectionId) {
-    const el = this.page.section(sectionId);
-    if (!el) return PageShaper.refuse(`No section "${sectionId}".`, "section_id");
-    const body = el.querySelector(".section-body").cloneNode(true);
-    body.querySelectorAll(".code-tabs, .code-label, .copy-btn, .prereq-box, .simplified").forEach((n) => n.remove());
-    // Keep one code variant per group so the text is not repeated.
-    body.querySelectorAll(".code-group").forEach((g) => [...g.querySelectorAll("pre")].slice(1).forEach((p) => p.remove()));
-    const text = body.textContent.replace(/[ \t]+/g, " ").replace(/\n\s*\n+/g, "\n").trim();
-    return { ok: true, id: el.id, title: PageShaper.titleOf(el), text: text.slice(0, 6000) };
+    return sectionTextOf(this.root, sectionId);
+  }
+
+  /**
+   * Build a link that opens this guide already shaped for a reader.
+   *
+   * :param shape: See shape-link.js buildShapedLink.
+   */
+  makeShapedLink(shape) {
+    return buildShapedLink(new URL("./", document.baseURI).href, shape);
+  }
+
+  /**
+   * Apply a shaped link's changes when the page opens with one. No AI call: the
+   * changes are the ones the link names, and each keeps its Undo.
+   *
+   * :param search: location.search.
+   * :return: How many changes were made, or 0 when the URL holds no shape.
+   */
+  applyShapeFromUrl(search = location.search) {
+    const shape = parseShape(search);
+    if (!shape) return 0;
+    const reason = shape.note || "suggested by your study agent";
+    const before = this.changes.length;
+    if (shape.code_language || shape.shell) this.setCodeLanguage(shape.code_language, shape.shell);
+    if (shape.read_first.length) this.moveSectionsFirst(shape.read_first, reason);
+    if (shape.skip.length) this.setCollapsed(shape.skip, true, "your study agent thinks you can skip it for now");
+    if (shape.missing_terms.length && shape.read_first.length) this.addPrereqBox(shape.read_first[0], shape.missing_terms);
+    if (shape.read_first.length >= 2) {
+      this.setReadingPath(shape.read_first.map((id) => ({ section_id: id, why: "" })), shape.path_title || "Your path");
+    }
+    // Keep the address clean, so a reload or a bookmark shows the original guide.
+    history.replaceState(null, "", location.pathname + location.hash);
+    return this.changes.length - before;
   }
 
   // ---------------------------------------------------------------- reshaping
