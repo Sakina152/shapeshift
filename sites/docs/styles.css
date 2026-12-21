@@ -228,6 +228,28 @@ h1, h2, h3 { line-height: 1.25; letter-spacing: -0.01em; }
 @keyframes flash-in { from { box-shadow: 0 0 0 4px color-mix(in srgb, var(--adapt) 40%, transparent); } to { box-shadow: none; } }
 .doc-section.just-changed { animation: flash-in 1.4s ease-out; }
 
+.collapsed-note { display: flex; flex-wrap: wrap; gap: 4px; align-items: baseline; }
+.link-btn { font: inherit; font-weight: 600; color: var(--accent); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.simplified h3 { margin: 0 0 6px !important; font-size: 0.95rem !important; color: var(--accent); }
+.simplified p { margin: 0 0 8px; color: var(--ink); }
+.simplified .simplified-note { font-size: 0.8rem; color: var(--ink-3); margin: 8px 0 0; }
+.path-total { list-style: none; margin-left: -20px; margin-top: 10px; font-size: 0.8rem; color: var(--ink-3); }
+
+.shape-bar {
+  position: sticky; top: 64px; z-index: 10;
+  background: var(--adapt-soft); border: 1px solid color-mix(in srgb, var(--adapt) 45%, var(--line));
+  border-radius: var(--radius); padding: 10px 14px; margin-bottom: 20px; box-shadow: var(--shadow);
+}
+.shape-bar-head { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.shape-bar-title { font-weight: 700; color: var(--adapt); font-size: 0.92rem; }
+.shape-details { font-size: 0.88rem; color: var(--ink-2); }
+.shape-details summary { cursor: pointer; }
+.shape-bar-head .btn { margin-left: auto; }
+.btn-sm { padding: 5px 12px; font-size: 0.85rem; }
+.shape-list { margin: 8px 0 0; padding-left: 18px; }
+.shape-list li { display: flex; gap: 10px; justify-content: space-between; padding: 2px 0; }
+.path-inline { display: none; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; margin-bottom: 20px; }
+
 /* ---------------------------------------------------------------- assistant + footer */
 .assistant { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 28px 32px; margin: 40px 0 20px; }
 .assistant h2 { margin-top: 0; }
@@ -240,6 +262,7 @@ h1, h2, h3 { line-height: 1.25; letter-spacing: -0.01em; }
 @media (max-width: 1180px) {
   .layout { grid-template-columns: 220px minmax(0, 1fr); }
   .rail { display: none; }
+  .path-inline:not([hidden]) { display: block; }
 }
 .layout > * { min-width: 0; }
 @media (max-width: 820px) {

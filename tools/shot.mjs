@@ -7,7 +7,7 @@
 // Needs Node 22+ (global WebSocket) and Chrome. Set CHROME to override the binary path.
 
 import { spawn } from "node:child_process";
-import { mkdtempSync, writeFileSync, rmSync } from "node:fs";
+import { mkdtempSync, writeFileSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -17,7 +17,7 @@ const opt = (name, fallback) => {
   return i >= 0 ? args[i + 1] : fallback;
 };
 const flag = (name) => args.includes(`--${name}`);
-const [url, out] = args.filter((a, i) => !a.startsWith("--") && !args[i - 1]?.match(/^--(width|height|eval|wait)$/));
+const [url, out] = args.filter((a, i) => !a.startsWith("--") && !args[i - 1]?.match(/^--(width|height|eval|eval-file|wait)$/));
 if (!url || !out) {
   console.error("Usage: node tools/shot.mjs <url> <out.png> [--width N] [--height N] [--mobile] [--full] [--eval js] [--dark|--light] [--wait ms]");
   process.exit(2);
@@ -89,8 +89,9 @@ try {
   await new Promise((r) => setTimeout(r, wait));
 
   let evalResult;
-  if (opt("eval")) {
-    const r = await s("Runtime.evaluate", { expression: opt("eval"), awaitPromise: true, returnByValue: true });
+  const expression = opt("eval-file") ? readFileSync(opt("eval-file"), "utf8") : opt("eval");
+  if (expression) {
+    const r = await s("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true });
     evalResult = r.exceptionDetails ? `ERROR: ${r.exceptionDetails.exception?.description}` : r.result.value;
     await new Promise((r2) => setTimeout(r2, wait));
   }

@@ -68,6 +68,22 @@
 
     <main id="content" class="content" tabindex="-1">
 
+      <div id="shape-bar" class="shape-bar" role="region" aria-label="Changes made for you" hidden>
+        <div class="shape-bar-head">
+          <span class="shape-bar-title">✦ Page shaped for you · <span id="shape-count">0 changes</span></span>
+          <details class="shape-details">
+            <summary>See changes</summary>
+            <ul id="shape-list" class="shape-list"></ul>
+          </details>
+          <button type="button" id="shape-undo-all" class="btn btn-ghost btn-sm">Undo all</button>
+        </div>
+      </div>
+
+      <section id="path-inline" class="path-inline" aria-labelledby="path-inline-title" hidden>
+        <p class="rail-title" id="path-inline-title">Your path</p>
+        <ol class="path-list" id="path-inline-list"></ol>
+      </section>
+
       <!-- ===================================================== 1 -->
       <section class="doc-section" id="overview"
                data-level="intro" data-goals="learn build" data-topics="overview agentic-website" data-minutes="3">
@@ -556,7 +572,7 @@ node conformance/check_site.mjs https://your-site.example/</code></pre>
 
     <aside class="rail" aria-label="Your reading path">
       <div class="rail-card" id="path-card">
-        <p class="rail-title">Your path</p>
+        <p class="rail-title" id="path-title">Your path</p>
         <p class="rail-empty" id="path-empty">Tell the page what you're here for, and it will build a reading path just for you.</p>
         <ol class="path-list" id="path-list" hidden></ol>
       </div>

@@ -5,6 +5,7 @@
 // visitor and the assistant share one set of rules.
 
 import { TERMS } from "./terms.js";
+import { PageShaper } from "./shaper.js";
 
 const PREFS_KEY = "shapeshift.prefs.v1";
 const DEFAULT_PREFS = { code: "js", shell: "bash" };
@@ -375,4 +376,7 @@ export class DocsPage {
   }
 }
 
-export const Docs = { page: new DocsPage().init() };
+const page = new DocsPage().init();
+
+// Docs.page reads the guide; Docs.shaper reshapes it. site-actions.js wraps both.
+export const Docs = { page, shaper: new PageShaper(page) };

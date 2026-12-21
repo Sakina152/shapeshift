@@ -36,7 +36,7 @@ node tools/shot.mjs http://127.0.0.1:8090/ shot.png --width 390 --height 844 --m
 ## Status
 
 - [x] Step 1: docs site, with 14 tagged sections, language-aware code samples, glossary tips and reading signals
-- [ ] Step 2: page actions with undo
+- [x] Step 2: 12 page actions (3 read, 8 undoable writes, 1 irreversible) with per-change undo; browser tests in `tests/actions.browser.js`
 - [ ] Step 3: agent network, runtime, AI settings
 - [ ] Step 4: deploy and conformance PASS
 - [ ] Steps 5–10: Concepts Desk, My Study Agent, signals, library + WebMCP, polish, submission
@@ -46,3 +46,13 @@ node tools/shot.mjs http://127.0.0.1:8090/ shot.png --width 390 --height 844 --m
 Guide content is adapted from [cognizant-ai-labs/agentic-web](https://github.com/cognizant-ai-labs/agentic-web)
 (Apache License 2.0), rewritten and reorganised. This is an independent, unofficial project,
 not affiliated with or endorsed by its authors.
+
+## Tests
+
+With the site served on port 8090:
+
+```shell
+node tools/shot.mjs http://127.0.0.1:8090/ out.png --eval-file tests/actions.browser.js
+```
+
+It runs every site action in headless Chrome, with no AI involved, and reports passed and failed checks.
