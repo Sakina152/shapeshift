@@ -56,6 +56,9 @@ URLs, and your local servers would then call the live sites.
 
 ## Step 1: put the repository on GitHub
 
+If `git remote -v` already shows an `origin` on GitHub (this repository already has one),
+just run `git push` and go to step 2. Otherwise:
+
 1. Sign in at <https://github.com> (create a free account if needed).
 2. Select **+** (top right) > **New repository**. Name it `shapeshift`. Public or
    private both work with Cloudflare; judges will want a public one to read the code.
