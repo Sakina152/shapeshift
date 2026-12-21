@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Concepts Desk: the open agentic web, in plain words</title>
+  <meta name="description" content="A plain-language card catalogue of the open agentic web: agent networks, manifests, BYOK, consent, MCP and the web basics they rest on. Its librarian agent can be asked by other agentic sites.">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="agent-manifest" href="agent-manifest.json">
+  <link rel="stylesheet" href="styles.css">
+  <script>
+    // Apply a saved light or dark choice before the page paints.
+    try {
+      const saved = localStorage.getItem("concepts-theme");
+      if (saved === "light" || saved === "dark") document.documentElement.dataset.theme = saved;
+    } catch (error) { /* storage blocked: follow the system */ }
+  </script>
+  <script type="module" src="js/app.js"></script>
+  <script type="module" src="site.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#catalogue">Skip to the cards</a>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <a class="brand" href="./" aria-label="Concepts Desk, home">
+        <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+          <rect x="3" y="9" width="26" height="19" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/>
+          <rect x="7" y="4" width="18" height="9" rx="1.5" fill="var(--paper)" stroke="currentColor" stroke-width="2"/>
+          <path d="M12 18h8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+        </svg>
+        <span class="brand-name">Concepts Desk</span>
+      </a>
+      <nav class="top-nav" aria-label="Sections">
+        <a href="#catalogue">Cards</a>
+        <a href="#mixed-up">Often mixed up</a>
+        <a href="#assistant">Ask the librarian</a>
+        <a href="#for-sites">For other sites</a>
+      </nav>
+      <button type="button" class="theme-toggle" id="theme-toggle">
+        <span class="theme-icon" aria-hidden="true"></span><span class="theme-label">Switch to dark mode</span>
+      </button>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" aria-labelledby="hero-title">
+      <p class="eyebrow">A card catalogue</p>
+      <h1 id="hero-title">The open agentic web, one idea per card.</h1>
+      <p class="lede">Websites are starting to publish their own AI agents, which run in your browser, on your own AI key, and can ask each other for help. Each card here explains one idea behind that in two plain sentences, an everyday comparison and a real example.</p>
+    </section>
+
+    <section id="catalogue" class="catalogue" aria-labelledby="catalogue-title">
+      <h2 id="catalogue-title" class="visually-hidden">Concept cards</h2>
+      <div class="finder">
+        <label for="search" class="finder-label">Look something up</label>
+        <div class="search-wrap">
+          <svg class="search-icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13 13l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <input id="search" type="search" autocomplete="off" spellcheck="false" maxlength="200" placeholder="Try “who pays for the AI?” or “consent”">
+        </div>
+        <div class="chips" id="chips" role="group" aria-label="Show one shelf"></div>
+        <p class="result-count" id="result-count" role="status" aria-live="polite"></p>
+      </div>
+      <div class="card-grid" id="cards"></div>
+      <p class="empty" id="empty" hidden>No card matches that yet. Try fewer words, another shelf, or ask the librarian below.</p>
+    </section>
+
+    <section id="mixed-up" class="mixed-up" aria-labelledby="mixed-up-title">
+      <h2 id="mixed-up-title">Often mixed up</h2>
+      <p class="section-intro">Pairs of ideas that sound alike but do different jobs.</p>
+      <div class="pair-grid" id="pairs"></div>
+    </section>
+
+    <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+      <h2 id="assistant-heading">Ask the librarian</h2>
+      <p>The Concepts Desk librarian answers questions about these ideas, using only the cards in this catalogue, and tells you which cards it used.</p>
+      <p class="assistant-note">Your messages and the cards it reads go to the AI provider you choose in the settings below. Nothing here can change anything: the librarian can only look cards up.</p>
+      <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the cards directly.</p>
+      <div id="agent-app">
+        <div data-ns-slot="header"></div>
+        <div class="assistant-panels">
+          <div data-ns-slot="chat"></div>
+          <div data-ns-slot="agents"></div>
+        </div>
+        <div data-ns-slot="settings"></div>
+      </div>
+    </section>
+
+    <section id="for-sites" class="for-sites" aria-labelledby="for-sites-title">
+      <h2 id="for-sites-title">For other agentic sites</h2>
+      <p>Concepts Desk is itself an open agentic website. Any site's agent can ask the librarian a question: the visitor's browser loads this network after they agree on a consent card, and runs it on their own AI key.</p>
+      <dl class="site-facts">
+        <dt>Network URL</dt>
+        <dd><code id="network-url">./concepts_desk</code></dd>
+        <dt>Front agent</dt>
+        <dd><code>concepts_librarian</code></dd>
+        <dt>Shared reads</dt>
+        <dd><code>find_concepts</code>, <code>get_concept</code>, <code>explain_difference</code>: public glossary data only, open to every site.</dd>
+        <dt>Public files</dt>
+        <dd><a href="agent-manifest.json">agent-manifest.json</a>, <a href="concepts_desk.network.json">concepts_desk.network.json</a>, <a href="links.json">links.json</a></dd>
+      </dl>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p><strong>Concepts Desk</strong> is an independent, unofficial project for the Open Agentic Web Challenge. It is not affiliated with Cognizant or the spec's authors.</p>
+    <p>Spec content adapted from <a href="https://github.com/cognizant-ai-labs/agentic-web">cognizant-ai-labs/agentic-web</a> (Apache-2.0): the Minimum Viable Specification for a Worldwide Agentic Web, MVP Profile 0.3. Section numbers on each card point to it.</p>
+  </footer>
+</body>
+</html>
