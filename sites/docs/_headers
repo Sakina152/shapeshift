@@ -1,0 +1,29 @@
+# Cloudflare Pages response headers for this site (https://developers.cloudflare.com/pages/configuration/headers/).
+# Kept in sync with "Static hosting" in vendor/agentify-website/references/bundle_and_hosting.md.
+# Do not add X-Frame-Options or frame-ancestors: partner sites load bridge/action-bridge.html in a hidden frame.
+# A Content-Security-Policy for the page is planned; see docs/DEPLOY.md before adding one.
+
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+
+# Public agent files: other sites and the judges' checker read these from other origins.
+/agent-manifest.json
+  Access-Control-Allow-Origin: *
+/shapeshift_docs.network.json
+  Access-Control-Allow-Origin: *
+/links.json
+  Access-Control-Allow-Origin: *
+/agent-mcp.json
+  Access-Control-Allow-Origin: *
+# The two discovery files, .well-known/<protocol_name>.json and <protocol_name>-agent.json.
+/.well-known/*
+  Access-Control-Allow-Origin: *
+
+# The coded-tool worker runs with no network access (from bundle_and_hosting.md).
+/runtime/sandbox-worker.js
+  Content-Security-Policy: default-src 'none'; script-src blob:; connect-src 'none'; worker-src 'none'
+
+# The runtime imports .mjs modules; browsers run module scripts only with a JavaScript type.
+/runtime/generated/*
+  Content-Type: text/javascript; charset=utf-8
