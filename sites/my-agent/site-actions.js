@@ -62,7 +62,7 @@ export class SiteActions {
       },
       {
         name: "remove_from_study_plan",
-        description: "Remove one saved link from the reader's study plan, by its item_id from website_get_study_plan. Only when the reader asks.",
+        description: "Remove one saved link from the reader's study plan, by its item_id from website_get_study_plan. Only when the reader asks. The page shows her an Undo.",
         effect: "write",
         inputSchema: {
           type: "object",

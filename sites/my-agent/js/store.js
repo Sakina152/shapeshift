@@ -74,6 +74,8 @@ export class Store {
   static storage = typeof localStorage === "undefined" ? null : localStorage;
   /** Called after every change, with the name of what changed. */
   static listeners = [];
+  /** The link removed last, so the page can offer Undo: {item, index} or null. */
+  static lastRemoved = null;
 
   static read(key, fallback) {
     try {
@@ -202,8 +204,25 @@ export class Store {
     const item = items.find((i) => i.id === id);
     if (!item) return refuse(`There is no saved link "${clean(id, 12)}". Read the plan first.`, "item_id");
     Store.write(KEYS.plan, items.filter((i) => i.id !== id));
+    Store.lastRemoved = { item, index: items.indexOf(item) };
     Store.changed("plan");
-    return { ok: true, removed: { item_id: item.id, title: item.title }, items: items.length - 1 };
+    return { ok: true, removed: { item_id: item.id, title: item.title }, items: items.length - 1, note: "The reader can undo this on the page." };
+  }
+
+  /** Put back the link removed last, where it was. */
+  static undoRemove() {
+    const last = Store.lastRemoved;
+    if (!last) return refuse("There is no removed link to put back.", "item_id");
+    const items = Store.plan();
+    if (items.some((i) => i.id === last.item.id || i.url === last.item.url)) {
+      Store.lastRemoved = null;
+      return refuse("That link is already back in the study plan.", "item_id");
+    }
+    items.splice(Math.min(last.index, items.length), 0, last.item);
+    Store.write(KEYS.plan, items);
+    Store.lastRemoved = null;
+    Store.changed("plan");
+    return { ok: true, restored: last.item.id };
   }
 
   /** What clearing would delete, for the confirmation dialog. */
@@ -217,6 +236,7 @@ export class Store {
     if (!before.has_profile && !before.plan_items) return refuse("There is nothing saved to delete.", "profile");
     Store.write(KEYS.profile, null);
     Store.write(KEYS.plan, null);
+    Store.lastRemoved = null;
     Store.changed("profile");
     Store.changed("plan");
     return { ok: true, deleted_profile: before.has_profile, deleted_plan_items: before.plan_items };

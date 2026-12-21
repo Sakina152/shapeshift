@@ -135,6 +135,11 @@
     check("unknown item is refused", badRemove.ok === false && badRemove.field === "item_id" && Store.plan().length === 2);
     const removed = run("remove_from_study_plan", { item_id: "p2" });
     check("remove_from_study_plan removes it", removed.ok && Store.plan().length === 1 && planDom().length === 1, JSON.stringify(removed));
+    check("page offers Undo after a removal", !document.querySelector("#plan-undo").hidden && document.querySelector("#plan-undo-text").textContent.includes("<img"));
+    document.querySelector("#plan-undo-button").click();
+    check("Undo puts the link back in place", Store.plan().map((i) => i.id).join() === "p1,p2" && planDom().length === 2 && document.querySelector("#plan-undo").hidden, Store.plan().map((i) => i.id));
+    check("nothing left to undo is refused", Store.undoRemove().ok === false);
+    run("remove_from_study_plan", { item_id: "p2" });
     run("add_to_study_plan", { title: "Temp", url: `${docsOrigin}/?shape=1&lang=js`, why: "" });
     planDom()[1]?.querySelector("button[data-remove]")?.click();
     check("page Remove button removes it", Store.plan().length === 1 && planDom().length === 1, Store.plan().length);

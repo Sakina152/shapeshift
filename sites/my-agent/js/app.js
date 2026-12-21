@@ -44,6 +44,10 @@ class Page {
       const result = Store.removeFromPlan(button.dataset.remove);
       if (!result.ok) this.setStatus(result.reason);
     });
+    document.querySelector("#plan-undo-button").addEventListener("click", () => {
+      const result = Store.undoRemove();
+      if (!result.ok) this.setStatus(result.reason);
+    });
     Store.listeners.push(() => this.render());
     this.render();
   }
@@ -71,6 +75,10 @@ class Page {
     const items = Store.plan();
     this.planList.replaceChildren(...items.map((item) => this.planItem(item)));
     this.planEmpty.hidden = items.length > 0;
+    const undo = document.querySelector("#plan-undo");
+    const last = Store.lastRemoved;
+    undo.hidden = !last;
+    document.querySelector("#plan-undo-text").textContent = last ? `Removed “${last.item.title}”.` : "";
   }
 
   /** One saved link. Every value is text: the agent wrote the title and the reason. */

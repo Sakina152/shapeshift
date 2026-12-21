@@ -192,6 +192,8 @@ a:hover { text-decoration-thickness: 2px; }
 .plan-why { grid-column: 1; margin: 0; font: italic 0.95rem/1.45 var(--serif); color: var(--ink); overflow-wrap: anywhere; }
 .plan-meta { grid-column: 1; margin: 0; font-size: 0.8rem; color: var(--muted); }
 .plan-item .btn { grid-column: 2; grid-row: 1 / span 3; align-self: center; }
+.plan-undo { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 10px 0 0; font-size: 0.92rem; color: var(--muted); overflow-wrap: anywhere; }
+.plan-undo[hidden] { display: none; }
 .plan-empty {
   margin: 0; padding: 16px 0; color: var(--muted); font-style: italic;
   background: repeating-linear-gradient(to bottom, transparent 0 27px, var(--rule) 27px 28px);
