@@ -81,9 +81,9 @@ for (const site of chosen) {
   const child = spawn(process.execPath, args, { cwd: ROOT, stdio: ["ignore", "pipe", "pipe"] });
   prefixLines(child.stdout, site.key, process.stdout);
   prefixLines(child.stderr, site.key, process.stderr);
-  child.on("exit", (code) => {
+  child.on("exit", (code, signal) => {
     if (stopping) return;
-    console.error(`[${site.key}] server stopped (exit ${code}). Stopping the others.`);
+    console.error(`[${site.key}] server stopped (${signal || (code > 255 ? "killed" : `exit ${code}`)}). Stopping the others.`);
     stopAll(1);
   });
   children.push({ site, child, url: `http://${site.host}:${port}/` });
