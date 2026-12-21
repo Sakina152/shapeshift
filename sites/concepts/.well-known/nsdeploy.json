@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "concepts_desk",
+      "front_man": "concepts_librarian",
+      "aliases": [
+        "concepts_desk",
+        "concepts_librarian"
+      ],
+      "url": "concepts_desk"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}
