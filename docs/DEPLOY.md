@@ -8,7 +8,7 @@ This guide assumes you have never used Cloudflare. It takes about 30 minutes the
 |---|---|---|---|
 | Shapeshift Docs | `sites/docs` | `shapeshift-docs` | `https://shapeshift-docs.pages.dev/` |
 | Concepts Desk | `sites/concepts` | `concepts-desk` | `https://concepts-desk.pages.dev/` |
-| My Study Agent | `sites/my-agent` | `my-study-agent` | `https://my-study-agent.pages.dev/` |
+| My Study Agent | `sites/my-agent` | `my-study-agent` | `https://my-study-agent-9oe.pages.dev/` |
 
 These addresses come from `config/environments.json` (the `prod` block). Each site gets its
 own origin, which the spec needs: the sites call each other across origins, with consent
