@@ -1,0 +1,80 @@
+{
+  "brand": "Concepts Desk",
+  "networks": [
+    {
+      "name": "concepts_desk",
+      "front_man": "concepts_librarian",
+      "hocon": "./concepts_desk.network.json",
+      "description": "Ask the librarian about the open agentic web: plain answers from the Concepts Desk glossary cards, with the cards it used.",
+      "tags": [
+        "agentified-website",
+        "glossary",
+        "open-agentic-web"
+      ],
+      "sample_queries": [
+        "What is the difference between MCP and a site action?",
+        "Who pays for the AI model when a site runs agents in my browser?",
+        "Explain sly_data like I'm new to this.",
+        "What does a consent card protect me from?",
+        "What will the weather be in Paris tomorrow?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Calls no other sites: local agents and page-local glossary reads only. Other sites may call this network; its three reads are shared with every site."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "concepts_desk",
+    "front_man": "concepts_librarian",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#7a3e2b"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "concepts_desk",
+        "front_man": "concepts_librarian",
+        "aliases": [
+          "concepts_desk",
+          "concepts_librarian"
+        ],
+        "url": "concepts_desk"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "find_concepts",
+      "get_concept",
+      "explain_difference"
+    ]
+  }
+}
