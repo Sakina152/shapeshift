@@ -1,0 +1,12 @@
+{
+  "local": {
+    "DOCS_ORIGIN": "http://127.0.0.1:8090",
+    "CONCEPTS_ORIGIN": "http://localhost:8091",
+    "MYAGENT_ORIGIN": "http://[::1]:8092"
+  },
+  "prod": {
+    "DOCS_ORIGIN": "https://shapeshift-docs.pages.dev",
+    "CONCEPTS_ORIGIN": "https://concepts-desk.pages.dev",
+    "MYAGENT_ORIGIN": "https://my-study-agent.pages.dev"
+  }
+}
