@@ -39,6 +39,8 @@ export class DocsPage {
     this.initGoalForm();
     this.applyPrefs();
     this.updateProgress();
+    this.partners = [];
+    this.loadPartners();
     return this;
   }
 
@@ -88,6 +90,30 @@ export class DocsPage {
       meta.append(level, time);
       el.querySelector(".section-head").append(meta);
     }
+  }
+
+  /**
+   * Read the partner sites' names and page links from this site's own network file
+   * (link_labels), so links work in every environment. Same-origin only: the partner
+   * itself is never contacted here.
+   */
+  async loadPartners() {
+    try {
+      const network = await (await fetch(new URL("../shapeshift_docs.network.json", import.meta.url))).json();
+      this.partners = Object.entries(network.link_labels || {}).map(([networkUrl, name]) => ({
+        name,
+        url: networkUrl.slice(0, networkUrl.lastIndexOf("/") + 1),
+      }));
+    } catch {
+      this.partners = [];
+    }
+    const link = this.root.querySelector("#concepts-link");
+    const concepts = this.partners.find((p) => p.name === "Concepts Desk");
+    if (link && concepts) {
+      link.href = concepts.url;
+      link.hidden = false;
+    }
+    return this.partners;
   }
 
   // ---------------------------------------------------------------- table of contents

@@ -39,6 +39,7 @@ export class PageShaper {
       activeChanges: this.changes.map((c) => ({ id: c.id, kind: c.kind, label: c.label, sections: c.sections })),
       readingPath: this.currentPath,
       glossaryTerms: Object.keys(TERMS),
+      partnerPages: this.page.partners || [],
     };
   }
 
