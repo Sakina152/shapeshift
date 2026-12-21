@@ -7,7 +7,6 @@
   --ink: #2b2620;
   --ink-soft: #5c5347;
   --rule: #d9cdb6;
-  --rule-blue: rgba(86, 128, 178, 0.16);
   --margin-red: #c0574a;
   --accent: #7a3e2b;        /* oxblood, like a library binding */
   --accent-ink: #ffffff;
@@ -35,8 +34,7 @@
     --ink: #eee6d6;
     --ink-soft: #bfb4a1;
     --rule: #4a4236;
-    --rule-blue: rgba(140, 170, 210, 0.08);
-    --margin-red: #d97a6c;
+      --margin-red: #d97a6c;
     --accent: #e3a587;
     --accent-ink: #1b1915;
     --link: #f0b394;
@@ -60,7 +58,6 @@
   --ink: #eee6d6;
   --ink-soft: #bfb4a1;
   --rule: #4a4236;
-  --rule-blue: rgba(140, 170, 210, 0.08);
   --margin-red: #d97a6c;
   --accent: #e3a587;
   --accent-ink: #1b1915;
@@ -175,10 +172,7 @@ h2 { font-size: clamp(1.5rem, 3vw, 2rem); margin: 0 0 8px; }
 }
 .card {
   position: relative;
-  background:
-    linear-gradient(var(--card), var(--card)) top / 100% 64px no-repeat,
-    repeating-linear-gradient(to bottom, transparent 0 25px, var(--rule-blue) 25px 26px) 0 64px / 100% auto,
-    var(--card);
+  background: var(--card);
   border: 1px solid var(--rule);
   border-radius: 6px;
   padding: 18px 20px 16px 30px;
@@ -285,7 +279,8 @@ body > dialog button { margin-right: 8px; }
 /* In dark mode, the chat keeps its light paper colours so the runtime's own
    panels stay readable; a soft frame sets it apart from the dark page. */
 #agent-app { color: var(--ns-fg); }
-#agent-app.ns-composed-app { border-radius: 10px; }
+#agent-app.ns-composed-app { background: var(--ns-bg); border: 1px solid var(--ns-border); border-radius: 10px; padding: 16px; box-shadow: var(--shadow); }
+@media (max-width: 520px) { #agent-app.ns-composed-app { padding: 10px; } }
 
 /* ---- Small screens ---- */
 @media (max-width: 860px) {
