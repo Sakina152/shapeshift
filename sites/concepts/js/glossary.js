@@ -84,6 +84,9 @@ export class Glossary {
     if (id.split(" ").every((part) => queryStems.has(Glossary.stem(part)))) {
       score += 15;
     }
+    // Words found only in the analogy or example break ties; alone they are not a match,
+    // so "recipe" does not pull up every card whose analogy mentions a recipe.
+    let extra = 0;
     for (const word of words) {
       const stem = Glossary.stem(word);
       const short = word.length < 3;
@@ -94,10 +97,10 @@ export class Glossary {
       } else if (!short && plain.includes(stem)) {
         score += 3;
       } else if (!short && rest.includes(stem)) {
-        score += 1;
+        extra += 1;
       }
     }
-    return score;
+    return score > 0 ? score + extra : 0;
   }
 
   /**
@@ -148,7 +151,7 @@ export class Glossary {
       matches,
       note: matches.length
         ? "Call get_concept with an id for the analogy, example and related ideas."
-        : "Nothing in the Concepts Desk glossary matches. It covers the open agentic web and the web and AI basics it rests on.",
+        : "No card matches: the Concepts Desk glossary does not cover this. It covers the open agentic web and the web and AI basics it rests on.",
     };
   }
 
