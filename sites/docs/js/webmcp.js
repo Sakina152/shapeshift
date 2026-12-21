@@ -41,6 +41,8 @@ if (context && typeof context.registerTool === "function") {
   try {
     const names = registerWebMcp(context);
     document.documentElement.dataset.webmcp = String(names.length);
+    const status = document.getElementById("webmcp-status");
+    if (status) status.textContent = `This browser offers WebMCP: ${names.length} of the guide's actions are available to its agent now.`;
   } catch (error) {
     console.warn("WebMCP registration skipped:", error);
   }
