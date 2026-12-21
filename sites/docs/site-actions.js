@@ -45,7 +45,7 @@ class SiteActions {
       // ------------------------------------------------------------ reads
       {
         name: "get_page_state",
-        description: "Read the guide's current shape: every section in visible order with its id, title, level (intro, core, advanced), goals, topics, minutes, whether it is collapsed or read, its code languages; the reader's code preferences; the active changes with their ids; the reading path; and the glossary term ids. Call it first in every turn that reshapes the page.",
+        description: "Read the guide's current shape: every section in visible order with its id, title, level (intro, core, advanced), goals, topics, minutes, whether it is collapsed or read, its code languages; the reader's code preferences; the active changes with their ids; the reading path; the glossary term ids; and partnerPages, the name and page link of each partner site. Call it first in every turn that reshapes the page.",
         effect: "read",
         inputSchema: { type: "object", properties: {}, additionalProperties: false },
         execute: () => Docs.shaper.getPageState(),

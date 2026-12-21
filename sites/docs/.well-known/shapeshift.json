@@ -1,0 +1,18 @@
+{
+  "protocol": "shapeshift-link/v1",
+  "exports": [
+    {
+      "network": "shapeshift_docs",
+      "front_man": "docs_guide",
+      "aliases": [
+        "shapeshift_docs",
+        "docs_guide"
+      ],
+      "url": "shapeshift_docs"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

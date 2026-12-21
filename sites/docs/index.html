@@ -7,7 +7,9 @@
   <meta name="description" content="An unofficial, adaptive guide to building open agentic websites. The page reshapes itself for each reader, run by agents in your own browser on your own AI key.">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="assistant.css">
   <script type="module" src="js/docs.js"></script>
+  <script type="module" src="site.js"></script>
 </head>
 <body>
   <a class="skip-link" href="#content">Skip to the guide</a>
@@ -25,6 +27,7 @@
     <span class="brand-tag">Open Agentic Web guide · unofficial adaptive edition</span>
     <nav class="topbar-links" aria-label="Site">
       <a href="#assistant">AI settings</a>
+      <a id="concepts-link" href="#" rel="noopener" hidden>Concepts Desk ↗</a>
       <a href="https://github.com/cognizant-ai-labs/agentic-web" rel="noopener">Official repo ↗</a>
     </nav>
   </header>
@@ -561,8 +564,15 @@ node conformance/check_site.mjs https://your-site.example/</code></pre>
       <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
         <h2 id="assistant-heading">AI settings and assistant</h2>
         <p class="assistant-note">Shapeshift runs its agents in your browser. Your goal, your reading signals and this page's text go only to the AI provider you choose here. Nothing that cannot be undone happens without your confirmation.</p>
-        <p id="assistant-status" role="status">The adaptive agents are not connected yet. You can still read the whole guide.</p>
-        <div id="agent-app"></div>
+        <p id="assistant-status" role="status">Connecting the agents… If this message stays, they could not load. You can still read the whole guide.</p>
+        <div id="agent-app">
+          <div data-ns-slot="header"></div>
+          <div class="assistant-panels">
+            <div data-ns-slot="chat"></div>
+            <div data-ns-slot="agents"></div>
+          </div>
+          <div data-ns-slot="settings"></div>
+        </div>
       </section>
 
       <footer class="site-footer">
