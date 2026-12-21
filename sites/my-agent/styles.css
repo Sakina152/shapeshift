@@ -287,6 +287,18 @@ a:hover { text-decoration-thickness: 2px; }
 #agent-app .ns-consent-actions { flex-wrap: wrap; }
 #agent-app .ns-consent-actions button { white-space: nowrap; }
 #agent-app details, #agent-app pre { max-width: 100%; }
+/* The runtime paints some panels white whatever the theme; keep them on the notebook's
+   own colors so their text stays readable in dark mode. */
+#agent-app .ns-anode,
+#agent-app .ns-widget,
+#agent-app .ns-tbox,
+#agent-app .ns-mact,
+#agent-app .ns-row,
+#agent-app .ns-row pre,
+body .ns-modal-card { background: var(--ns-panelbg, #fffdf8); color: var(--ns-fg, #2a2420); }
+@media (prefers-color-scheme: dark) {
+  body .ns-modal-card { background: #241f1a; color: #f1e8db; }
+}
 
 /* The runtime adds its own confirmation dialogs to <body>. */
 body > dialog:not(.review-dialog) h2 { margin: 0 0 12px; font: 700 1.2em var(--serif); }
