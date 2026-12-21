@@ -7,6 +7,7 @@
 // Import the page module by the same URL the page uses, so there is one page state.
 import { Docs } from "./js/docs.js";
 import { TERMS } from "./js/terms.js";
+import { makeShapedLinkAction, sectionTextAction } from "./js/shared-actions.js";
 
 const SECTION_IDS = Docs.page.sectionIds();
 const TERM_IDS = Object.keys(TERMS);
@@ -57,18 +58,8 @@ class SiteActions {
         inputSchema: { type: "object", properties: {}, additionalProperties: false },
         execute: () => Docs.page.getReaderSignals(),
       },
-      {
-        name: "get_section_text",
-        description: "Read the maintainers' own text of one section, without page chrome. Call it before writing a plain-words version of that section, and before answering a question from the guide.",
-        effect: "read",
-        inputSchema: {
-          type: "object",
-          additionalProperties: false,
-          required: ["section_id"],
-          properties: { section_id: sectionId("The section to read.") },
-        },
-        execute: (a) => Docs.shaper.getSectionText(a.section_id),
-      },
+      sectionTextAction((id) => Docs.shaper.getSectionText(id)),
+      makeShapedLinkAction((shape) => Docs.shaper.makeShapedLink(shape)),
       // ------------------------------------------------------------ undoable writes
       {
         name: "move_sections_first",
