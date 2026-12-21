@@ -1,0 +1,92 @@
+{
+  "brand": "Shapeshift Docs",
+  "networks": [
+    {
+      "name": "shapeshift_docs",
+      "front_man": "docs_guide",
+      "hocon": "./shapeshift_docs.network.json",
+      "description": "Tell the guide what you know and want: its agents reshape this page for you, answer from the guide, and ask the Concepts Desk about terms.",
+      "tags": [
+        "agentified-website",
+        "documentation",
+        "adaptive-page"
+      ],
+      "sample_queries": [
+        "I know Python, I'm new to agents, and I want my site live today.",
+        "I'm a security engineer: show me what matters about keys, consent and private data.",
+        "Explain the partner-site section in plain words.",
+        "What's the difference between MCP and a site action?",
+        "Undo the last change.",
+        "Send feedback that the URL anatomy in the partner section confused me."
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [
+    "{{CONCEPTS_ORIGIN}}"
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Calls only the partner sites in allowed_peers (the Concepts Desk), after the reader agrees, plus page-local actions."
+  },
+  "agent_mcp": {
+    "protocol": "shapeshift-agent-mcp/v1",
+    "network": "shapeshift_docs",
+    "front_man": "docs_guide",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#5246d6"
+  },
+  "linking": {
+    "protocol": "shapeshift-link/v1",
+    "exports": [
+      {
+        "network": "shapeshift_docs",
+        "front_man": "docs_guide",
+        "aliases": [
+          "shapeshift_docs",
+          "docs_guide"
+        ],
+        "url": "shapeshift_docs"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_page_state",
+      "get_reader_signals",
+      "get_section_text",
+      "move_sections_first",
+      "set_sections_collapsed",
+      "set_code_language",
+      "add_prereq_box",
+      "show_simplified_section",
+      "set_reading_path",
+      "undo_change",
+      "reset_page",
+      "send_feedback"
+    ]
+  }
+}
