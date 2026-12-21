@@ -1,0 +1,10 @@
+{
+  "networks": [
+    {
+      "name": "shapeshift_docs"
+    }
+  ],
+  "actions": {
+    "version": 1
+  }
+}
