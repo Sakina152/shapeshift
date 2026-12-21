@@ -26,7 +26,7 @@
   const registered = [];
   registerActions({ register: (d) => registered.push(d) });
   registered.forEach((d) => walk(d.inputSchema, d.name));
-  check("registers 12 actions", registered.length === 12, registered.length);
+  check("registers 13 actions", registered.length === 13, registered.length);
   check("schemas use allowed keywords only", badKeys.length === 0, badKeys.join("; "));
   check("effects are valid", registered.every((d) => ["read", "write", "irreversible"].includes(d.effect)));
   check("only send_feedback is irreversible", registered.filter((d) => d.effect === "irreversible").map((d) => d.name).join() === "send_feedback");
@@ -41,6 +41,12 @@
   check("reader signals have expected fields", "sectionsRead" in signals && "copiedCode" in signals && "preferences" in signals);
   const text = run("get_section_text", { section_id: "partners" });
   check("section text is plain and grounded", text.ok && text.text.includes("network name") && !text.text.includes("Copy"), text.text?.slice(0, 80));
+
+  const link = run("make_shaped_link", { code_language: "python", read_first: ["quickstart", "publishing"], skip: ["overview"], missing_terms: ["cors"], path_title: "Live today" });
+  const lq = link.ok ? new URL(link.url).searchParams : new URLSearchParams();
+  check("make_shaped_link builds a link", link.ok && lq.get("shape") === "1" && lq.get("first") === "quickstart,publishing" && lq.get("lang") === "python", JSON.stringify(link));
+  const linkBad = Docs.shaper.makeShapedLink({ read_first: ["nope"] });
+  check("make_shaped_link refuses unknown ids", linkBad.ok === false);
 
   // 3. Writes.
   const r1 = run("move_sections_first", { section_ids: ["publishing", "testing"], reason: "you want to deploy today" });
