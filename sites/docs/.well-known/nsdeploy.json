@@ -1,5 +1,5 @@
 {
-  "protocol": "shapeshift-link/v1",
+  "protocol": "nsdeploy-link/v1",
   "exports": [
     {
       "network": "shapeshift_docs",

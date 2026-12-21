@@ -1,5 +1,5 @@
 {
-  "protocol": "shapeshift-agent-mcp/v1",
+  "protocol": "nsdeploy-agent-mcp/v1",
   "network": "shapeshift_docs",
   "front_man": "docs_guide",
   "available": false,
