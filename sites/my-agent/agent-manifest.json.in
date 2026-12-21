@@ -1,0 +1,85 @@
+{
+  "brand": "My Study Agent",
+  "networks": [
+    {
+      "name": "my_study_agent",
+      "front_man": "study_buddy",
+      "hocon": "./my_study_agent.network.json",
+      "description": "Your own study agent: it reads your learning profile, asks the Shapeshift Docs guide for you after you agree, and saves the shaped links it gets to your study plan.",
+      "tags": [
+        "agentified-website",
+        "personal-agent",
+        "study-plan"
+      ],
+      "sample_queries": [
+        "How do I add a partner site to my agentic site?",
+        "What should I read first to get my site live today?",
+        "Save that link to my study plan.",
+        "What's in my study plan? Remove the first one.",
+        "Forget my profile and study plan.",
+        "Book me a hosting plan for my site."
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [
+    "{{DOCS_ORIGIN}}"
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Calls only the partner site in allowed_peers (Shapeshift Docs), after the reader agrees on a card, plus page-local actions. Of the reader's private context, only code_language is forwarded."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "my_study_agent",
+    "front_man": "study_buddy",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#9e3d1a"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "my_study_agent",
+        "front_man": "study_buddy",
+        "aliases": [
+          "my_study_agent",
+          "study_buddy"
+        ],
+        "url": "my_study_agent"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_my_profile",
+      "get_study_plan",
+      "add_to_study_plan",
+      "remove_from_study_plan",
+      "clear_my_profile"
+    ]
+  }
+}

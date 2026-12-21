@@ -1,0 +1,10 @@
+{
+  "networks": [
+    {
+      "name": "my_study_agent"
+    }
+  ],
+  "actions": {
+    "version": 1
+  }
+}

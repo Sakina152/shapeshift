@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "my_study_agent",
+      "front_man": "study_buddy",
+      "aliases": [
+        "my_study_agent",
+        "study_buddy"
+      ],
+      "url": "my_study_agent"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}
