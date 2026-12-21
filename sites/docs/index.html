@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shapeshift Docs · The Open Agentic Web guide that adapts to you</title>
+  <meta name="description" content="An unofficial, adaptive guide to building open agentic websites. The page reshapes itself for each reader, run by agents in your own browser on your own AI key.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="js/docs.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to the guide</a>
+
+  <header class="topbar">
+    <a class="brand" href="#top" aria-label="Shapeshift Docs home">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+        <rect x="3" y="3" width="12" height="12" rx="3"></rect>
+        <rect x="17" y="3" width="12" height="7" rx="3"></rect>
+        <rect x="17" y="12" width="12" height="17" rx="3"></rect>
+        <rect x="3" y="17" width="12" height="12" rx="6"></rect>
+      </svg>
+      <span class="brand-name">Shapeshift Docs</span>
+    </a>
+    <span class="brand-tag">Open Agentic Web guide · unofficial adaptive edition</span>
+    <nav class="topbar-links" aria-label="Site">
+      <a href="#assistant">AI settings</a>
+      <a href="https://github.com/cognizant-ai-labs/agentic-web" rel="noopener">Official repo ↗</a>
+    </nav>
+  </header>
+
+  <section class="goalbar" aria-labelledby="goal-heading" id="top">
+    <div class="goalbar-inner">
+      <h1 id="goal-heading">This guide reshapes itself for you.</h1>
+      <p class="goalbar-lede">Say what you know and what you want. Agents running in <em>your</em> browser, on <em>your</em> AI key, rearrange the page: they skip what you know, switch code to your language and build your reading path.</p>
+      <form id="goal-form" class="goal-form" autocomplete="off">
+        <label class="visually-hidden" for="goal-input">What brings you here?</label>
+        <input id="goal-input" name="goal" type="text" maxlength="300"
+               placeholder="e.g. I know Python, I'm new to agents, and I want my site live today">
+        <button type="submit" class="btn btn-primary">Shape this page</button>
+      </form>
+      <div class="goal-chips" role="group" aria-label="Quick starts">
+        <button type="button" class="chip" data-goal="I'm new to AI agents and want to understand the idea first.">New to agents</button>
+        <button type="button" class="chip" data-goal="I write Python. Show me Python examples where possible.">I write Python</button>
+        <button type="button" class="chip" data-goal="I already have a website and want it agentic and deployed today.">Deploy today</button>
+        <button type="button" class="chip" data-goal="I care about security: keys, consent, private data and untrusted partners.">Security first</button>
+      </div>
+      <p id="goal-status" class="goal-status" role="status"></p>
+    </div>
+  </section>
+
+  <div class="layout">
+    <aside class="sidebar" aria-label="Guide contents">
+      <p class="sidebar-title">Guide</p>
+      <nav id="toc" class="toc"></nav>
+      <div class="sidebar-prefs">
+        <p class="sidebar-title">Code samples in</p>
+        <div class="seg" role="group" aria-label="Programming language">
+          <button type="button" class="seg-btn" data-pref="code" data-value="js">JavaScript</button>
+          <button type="button" class="seg-btn" data-pref="code" data-value="python">Python</button>
+        </div>
+        <div class="seg" role="group" aria-label="Shell">
+          <button type="button" class="seg-btn" data-pref="shell" data-value="bash">macOS / Linux</button>
+          <button type="button" class="seg-btn" data-pref="shell" data-value="powershell">Windows</button>
+        </div>
+      </div>
+    </aside>
+
+    <main id="content" class="content" tabindex="-1">
+
+      <!-- ===================================================== 1 -->
+      <section class="doc-section" id="overview"
+               data-level="intro" data-goals="learn build" data-topics="overview agentic-website" data-minutes="3">
+        <header class="section-head">
+          <h2>What is an open agentic website?</h2>
+        </header>
+        <div class="section-body">
+          <p>An <span class="term" data-term="agentic-website">open agentic website</span> is an ordinary public website that also publishes its own AI agents, so that people <em>and other agents</em> can work with the site's services. It has four parts:</p>
+          <ol class="parts">
+            <li><strong>A public JSON file that describes its agents.</strong> This is the <span class="term" data-term="agent-network">agent network</span>: who the agents are, what each one does, and which tools it may use. It is data, not code.</li>
+            <li><strong>A runtime that runs those agents in the browser.</strong> The visitor's browser is the agent's computer. No agent server is required.</li>
+            <li><strong>An interface</strong> for people (and other agents) to talk to the network.</li>
+            <li><strong>A settings panel</strong> where the visitor picks the AI model and enters <em>their own</em> key, so the site does not pay for every conversation.</li>
+          </ol>
+          <h3>Why it matters</h3>
+          <p>Today, AI assistants mostly live inside a few big platforms, and those platforms decide which businesses an agent "sees". The open agentic web lets every site <strong>speak for itself</strong>: it publishes its agents the same way it publishes its pages, any agent can find and call them, and the visitor stays in control of the model, the key and every contact with another site.</p>
+          <h3>The key principles</h3>
+          <ul>
+            <li>Agent networks are <strong>configuration (JSON)</strong>, not code.</li>
+            <li>They are <strong>executed in the browser</strong>, without special server code.</li>
+            <li>Visitors choose the <strong>AI provider and key</strong>; the host does not pay for model calls.</li>
+            <li>Visitors decide <strong>which sites and agents</strong> they interact with.</li>
+            <li>Agent networks <strong>reference each other by URL</strong>, so sites can call each other's agents.</li>
+            <li>Agents can call <span class="term" data-term="mcp">MCP</span> tools and the site's own functions.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- ===================================================== 2 -->
+      <section class="doc-section" id="how-it-works"
+               data-level="intro" data-goals="learn" data-topics="overview runtime partners" data-minutes="3">
+        <header class="section-head">
+          <h2>How a visit works, step by step</h2>
+        </header>
+        <div class="section-body">
+          <p>Here is what happens when someone opens an agentic website and asks a question.</p>
+          <ol class="flow">
+            <li><span class="flow-n">1</span><div><strong>The page loads the manifest.</strong> The browser fetches <code>agent-manifest.json</code>, the site's public index of its agent networks.</div></li>
+            <li><span class="flow-n">2</span><div><strong>The runtime loads and checks the network.</strong> It fetches the network file and validates it <em>before</em> any model is called: no missing agents, no broken references.</div></li>
+            <li><span class="flow-n">3</span><div><strong>The visitor's model runs the front agent.</strong> The <span class="term" data-term="front-agent">front agent</span> reads the request and decides what to do, using the model and key the visitor chose.</div></li>
+            <li><span class="flow-n">4</span><div><strong>Agents use grounded tools.</strong> They read real data and act through the site's registered <span class="term" data-term="site-action">site actions</span> or MCP tools, instead of guessing.</div></li>
+            <li><span class="flow-n">5</span><div><strong>The visitor confirms anything irreversible.</strong> Before a booking or a payment, the <em>browser</em> (not the model) shows exactly what will happen and asks.</div></li>
+            <li><span class="flow-n">6</span><div><strong>Partner sites are asked, with consent.</strong> If another site can help, the page shows a <span class="term" data-term="consent-card">consent card</span>. Once approved, the partner's agents are loaded <em>into the visitor's browser</em> and run on the visitor's key. The partner never receives the key.</div></li>
+          </ol>
+          <p class="callout callout-info"><strong>The big idea:</strong> a partner site publishes agents the way it publishes web pages. Your browser downloads them and runs them locally. Nothing about you leaves your browser unless you allow it.</p>
+        </div>
+      </section>
+
+      <!-- ===================================================== 3 -->
+      <section class="doc-section" id="quickstart"
+               data-level="intro" data-goals="build deploy" data-topics="quickstart skill serve byok" data-minutes="5">
+        <header class="section-head">
+          <h2>Quickstart: your first agentic site</h2>
+        </header>
+        <div class="section-body">
+          <p>The fastest route uses the official <strong>agentify-website</strong> skill, a set of instructions a coding agent follows to turn an existing site into an agentic one. You need <strong>Node.js 22 or newer</strong>.</p>
+          <h3>1 · Sketch the agents (optional)</h3>
+          <p>Describe the assistant you want in the hosted <a href="https://neuro-san.evolution.ml/" rel="noopener">Neuro SAN Studio</a>, for example <q>an assistant for a pizza restaurant with sub-agents for menu, order and delivery</q>, and download the <span class="term" data-term="hocon">HOCON</span> design it proposes. It is a sketch: it may use server-only features that the browser version replaces.</p>
+          <h3>2 · Let a coding agent agentify your site</h3>
+          <p>Get the official repository, then ask your coding agent to follow the skill:</p>
+          <div class="code-group" data-code="clone">
+            <pre data-lang="bash" data-label="macOS / Linux"><code>git clone https://github.com/cognizant-ai-labs/agentic-web.git
+cd agentic-web</code></pre>
+            <pre data-lang="powershell" data-label="Windows"><code>git clone https://github.com/cognizant-ai-labs/agentic-web.git
+Set-Location agentic-web</code></pre>
+          </div>
+          <div class="code-group" data-code="prompt">
+            <pre data-lang="text" data-label="Prompt for your coding agent"><code>Read and follow skills/agentify-website/SKILL.md to agentify the website
+in my_site/, into my_site_agentified/.</code></pre>
+          </div>
+          <p>The agent reads your site, shows you its plan (the agents, the site functions they will call, which ones you must confirm), and waits for your OK before writing anything.</p>
+          <h3>3 · Serve it locally</h3>
+          <div class="code-group" data-code="serve">
+            <pre data-lang="js" data-label="Node (recommended)"><code>node skills/agentify-website/scripts/serve_site.mjs my_site_agentified --port 8080</code></pre>
+            <pre data-lang="python" data-label="Python"><code>python -m http.server 8080 --directory my_site_agentified
+# Note: this server sends no CORS header, so other sites
+# cannot call your agents. Fine for a first look only.</code></pre>
+          </div>
+          <h3>4 · Add your key and talk to it</h3>
+          <p>Open the page, expand <strong>⚙ AI model settings</strong>, pick a provider (or use <em>Connect with OpenRouter</em> to sign in without copying a key), then <strong>Save and start</strong>. Ask something your site knows; the assistant answers from the site's real data.</p>
+        </div>
+      </section>
+
+      <!-- ===================================================== 4 -->
+      <section class="doc-section" id="network"
+               data-level="core" data-goals="build" data-topics="agent-network hocon schema" data-minutes="5">
+        <header class="section-head">
+          <h2>The agent network file</h2>
+        </header>
+        <div class="section-body">
+          <p>The network is a list of agents in a top-level <code>tools</code> array. It follows the <a href="https://github.com/cognizant-ai-lab/neuro-san/blob/main/docs/agent_hocon_reference.md" rel="noopener">Neuro SAN HOCON reference</a>. HOCON is the authoring format; because JSON is valid HOCON, sites publish a <strong>fully resolved JSON</strong> copy for browsers. The published file must not depend on local includes, <code>${...}</code> substitutions or paths on your computer.</p>
+          <table class="ref-table">
+            <thead><tr><th>Field</th><th>What it is for</th></tr></thead>
+            <tbody>
+              <tr><td><code>name</code></td><td>Unique name inside the network; other agents call it by this name.</td></tr>
+              <tr><td><code>function.description</code></td><td>What the agent does, so callers know when to use it.</td></tr>
+              <tr><td><code>function.parameters</code></td><td>A JSON Schema for the inputs the agent accepts.</td></tr>
+              <tr><td><code>instructions</code></td><td>The agent's instructions for the model: role, grounding rules, limits.</td></tr>
+              <tr><td><code>tools</code></td><td>What it may call: other agents by name, partner network URLs, MCP servers, site actions.</td></tr>
+            </tbody>
+          </table>
+          <p>A minimal two-agent network, as in the spec:</p>
+          <div class="code-group" data-code="network-example">
+            <pre data-lang="json" data-label="JSON (published)"><code>{
+  "metadata": { "description": "Local services guide" },
+  "tools": [
+    {
+      "name": "guide",
+      "function": { "description": "Finds the right local service" },
+      "instructions": "Understand the request and delegate it",
+      "tools": ["lodging", "https://peer.example/transit"]
+    },
+    {
+      "name": "lodging",
+      "function": { "description": "Answers lodging questions" },
+      "instructions": "Use only grounded lodging information",
+      "tools": [{ "url": "https://tools.example/mcp", "tools": ["search"] }]
+    }
+  ]
+}</code></pre>
+            <pre data-lang="hocon" data-label="HOCON (authoring)"><code>{
+  metadata { description = "Local services guide" }
+  tools = [
+    {
+      name = "guide"
+      function { description = "Finds the right local service" }
+      instructions = "Understand the request and delegate it"
+      tools = ["lodging", "https://peer.example/transit"]
+    }
+    {
+      name = "lodging"
+      function { description = "Answers lodging questions" }
+      instructions = "Use only grounded lodging information"
+      tools = [{ url = "https://tools.example/mcp", tools = ["search"] }]
+    }
+  ]
+}</code></pre>
+          </div>
+          <p>The <code>guide</code> agent can delegate to a local agent (<code>lodging</code>) and to a partner network on another site (<code>https://peer.example/transit</code>). <code>lodging</code> may use one tool, <code>search</code>, from an MCP server.</p>
+          <h3>Writing the file from code</h3>
+          <div class="code-group" data-code="network-write">
+            <pre data-lang="js" data-label="JavaScript"><code>import { writeFileSync } from "node:fs";
+
+const network = {
+  metadata: { description: "Local services guide" },
+  tools: [
+    { name: "guide", function: { description: "Finds the right local service" },
+      instructions: "Understand the request and delegate it", tools: ["lodging"] },
+    { name: "lodging", function: { description: "Answers lodging questions" },
+      instructions: "Use only grounded lodging information", tools: [] },
+  ],
+};
+writeFileSync("local_services.network.json", JSON.stringify(network, null, 2));</code></pre>
+            <pre data-lang="python" data-label="Python"><code>import json
+
+network = {
+    "metadata": {"description": "Local services guide"},
+    "tools": [
+        {"name": "guide", "function": {"description": "Finds the right local service"},
+         "instructions": "Understand the request and delegate it", "tools": ["lodging"]},
+        {"name": "lodging", "function": {"description": "Answers lodging questions"},
+         "instructions": "Use only grounded lodging information", "tools": []},
+    ],
+}
+with open("local_services.network.json", "w", encoding="utf-8") as f:
+    json.dump(network, f, indent=2)</code></pre>
+          </div>
+          <p class="callout callout-warn"><strong>Instructions are public.</strong> Anyone can read your network file, like page source. Keep prices, permissions and anything confidential in your site's code or on a server, and expose them through a site action or an authenticated MCP server.</p>
+        </div>
+      </section>
+
+      <!-- ===================================================== 5 -->
+      <section class="doc-section" id="manifest"
+               data-level="core" data-goals="build deploy" data-topics="manifest publishing" data-minutes="4">
+        <header class="section-head">
+          <h2>The site manifest: <code>agent-manifest.json</code></h2>
+        </header>
+        <div class="section-body">
+          <p>The <span class="term" data-term="manifest">manifest</span> is the public index of the networks a site publishes. It sits at the site base, and every network URL is resolved through it. Each entry needs a <code>name</code>, a <code>front_man</code> (the <span class="term" data-term="front-agent">front agent</span>) and <code>hocon</code> (where the resolved network file is).</p>
+          <div class="code-group" data-code="manifest-example">
+            <pre data-lang="json" data-label="agent-manifest.json"><code>{
+  "networks": [
+    {
+      "name": "local_services",
+      "front_man": "guide",
+      "hocon": "./local_services.network.json",
+      "description": "Finds the right local service."
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": ["https://peer.example"],
+  "peer_policy": { "mode": "closed" }
+}</code></pre>
+          </div>
+          <ul>
+            <li><code>llm_router</code>: the site's default model provider. A visitor's own setup (<span class="term" data-term="byok">BYOK</span>) can replace it.</li>
+            <li><code>allowed_peers</code> and <code>peer_policy</code>: which other origins your agents may contact. With <code>"closed"</code>, every origin not listed is refused.</li>
+            <li>Optional blocks describe site actions, branding, linking and deployment.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- ===================================================== 6 -->
+      <section class="doc-section" id="site-actions"
+               data-level="core" data-goals="build" data-topics="site-actions grounding effects" data-minutes="5">
+        <header class="section-head">
+          <h2>Site actions: let agents use your page</h2>
+        </header>
+        <div class="section-body">
+          <p>Instructions alone cannot read live data or press buttons. A <span class="term" data-term="site-action">site action</span> is one of your page's own functions, registered with the runtime with a name, a description, a JSON Schema for its inputs and an <strong>effect</strong>. The runtime offers it to the model as a <code>website_&lt;name&gt;</code> tool and checks every argument against the schema before running it.</p>
+          <table class="ref-table">
+            <thead><tr><th>Effect</th><th>Meaning</th><th>Asks the visitor?</th></tr></thead>
+            <tbody>
+              <tr><td><code>read</code></td><td>Only reads, e.g. the menu or the cart.</td><td>No</td></tr>
+              <tr><td><code>write</code></td><td>Changes the page in a way the visitor can undo, e.g. filling a cart.</td><td>No</td></tr>
+              <tr><td><code>irreversible</code></td><td>Cannot be undone, e.g. placing an order.</td><td><strong>Yes, always</strong></td></tr>
+            </tbody>
+          </table>
+          <div class="code-group" data-code="action-example">
+            <pre data-lang="js" data-label="site-actions.js"><code>actions.register({
+  name: "add_item",
+  description: "Add a quantity of one item to the visible cart. " +
+               "Call it only when the visitor asks, with an id from website_get_site_state.",
+  effect: "write",            // runs at once: the visitor can undo it
+  inputSchema: {
+    type: "object",
+    additionalProperties: false,
+    required: ["id", "quantity"],
+    properties: {
+      id: { type: "string", enum: App.page.catalogIds() },  // real ids only
+      quantity: { type: "integer", minimum: 1, maximum: 100 },
+    },
+  },
+  execute: (args) => App.page.addItem(args.id, args.quantity),
+});</code></pre>
+          </div>
+          <p>The model cannot change an action's effect. When in doubt, mark it <code>irreversible</code>. List the actions agents may use under <code>actions.agentTools</code> in the manifest.</p>
+          <p class="callout callout-info"><strong>Share the same rules.</strong> Wrap the functions your buttons already call. Then the page and the assistant follow one set of rules, and the visible page updates the moment an agent acts.</p>
+        </div>
+      </section>
+
+      <!-- ===================================================== 7 -->
+      <section class="doc-section" id="models-keys"
+               data-level="intro" data-goals="learn build deploy" data-topics="byok router providers keys" data-minutes="4">
+        <header class="section-head">
+          <h2>Models and keys: who pays, who sees what</h2>
+        </header>
+        <div class="section-body">
+          <p>The agent network does not care which model runs it. A site may publish a <strong>default</strong> <span class="term" data-term="llm-router">LLM router</span> (and even pay for it), and may let the visitor <strong>bring their own key</strong> (<span class="term" data-term="byok">BYOK</span>).</p>
+          <ul>
+            <li><strong>The key stays in the visitor's browser</strong> and is attached only to requests to the chosen router. It never goes into URLs, manifests, prompts, tool arguments, traces or requests to partner sites.</li>
+            <li><strong>The top site chooses the router.</strong> A partner network loaded into the page uses the caller's router and key; its own manifest cannot replace them.</li>
+            <li><strong>The visitor can delete stored keys</strong> at any time.</li>
+          </ul>
+          <table class="ref-table">
+            <thead><tr><th>Provider</th><th>Provider URL</th><th>Notes</th></tr></thead>
+            <tbody>
+              <tr><td>Google AI Studio</td><td><code>https://generativelanguage.googleapis.com/v1beta/openai</code></td><td>Free tier key; preset in the runtime.</td></tr>
+              <tr><td>Groq</td><td><code>https://api.groq.com/openai/v1</code></td><td>Free tier key; fast.</td></tr>
+              <tr><td>OpenRouter</td><td><code>https://openrouter.ai/api/v1</code></td><td>"Connect" button signs in with no copying.</td></tr>
+              <tr><td>Otari</td><td><code>https://api.otari.ai/api/v1</code></td><td>Open-source gateway by Mozilla.ai. Must end in <code>/api/v1</code>.</td></tr>
+              <tr><td>OpenAI</td><td><code>https://api.openai.com/v1</code></td><td>Allows browser calls.</td></tr>
+            </tbody>
+          </table>
+          <p class="callout callout-warn"><strong>Pick a model that makes tool calls,</strong> and give keys a low spending limit. Any script on the same site can read a key stored in the browser, so agentic sites should load few third-party scripts and send a strict Content Security Policy.</p>
+        </div>
+      </section>
+
+      <!-- ===================================================== 8 -->
+      <section class="doc-section" id="partners"
+               data-level="core" data-goals="build" data-topics="partners peers links consent cors" data-minutes="5">
+        <header class="section-head">
+          <h2>Calling another site's agents</h2>
+        </header>
+        <div class="section-body">
+          <p>A partner network is named by a URL whose <strong>last path part is the network name</strong>. Everything before it is the site base, where the runtime finds the partner's manifest:</p>
+          <p class="url-anatomy"><code><span class="ua-base">https://peer.example/agents/</span><span class="ua-name">transit</span></code><br>
+            <span class="ua-legend"><span class="ua-base-key">site base</span> → reads <code>agent-manifest.json</code> there · <span class="ua-name-key">network name</span> → must match exactly</span></p>
+          <ol>
+            <li><strong>Consent.</strong> The page names the partner's origin and the purpose, and asks the visitor first.</li>
+            <li><strong>Resolve.</strong> It fetches the partner's manifest and picks the entry whose name matches <em>exactly</em>. No match means failure, never a guess.</li>
+            <li><strong>Fetch and validate.</strong> It fetches the network file the manifest points to and validates it.</li>
+            <li><strong>Run locally.</strong> The partner's agents run in the caller's browser, on the caller's model, key and limits.</li>
+            <li><strong>Return.</strong> The partner's answer comes back like any tool result. Private context stays behind unless a field is allowed.</li>
+          </ol>
+          <p>Name partners directly in an agent's <code>tools</code>, or give them short names in <code>links.json</code>:</p>
+          <div class="code-group" data-code="links-example">
+            <pre data-lang="json" data-label="links.json"><code>{
+  "version": 1,
+  "networks": {
+    "local_services": {
+      "transit": "https://peer.example/agents/transit"
+    }
+  }
+}</code></pre>
+          </div>
+          <h3>Look at a partner the way a browser does</h3>
+          <div class="code-group" data-code="peer-fetch">
+            <pre data-lang="js" data-label="JavaScript"><code>const base = "https://peer.example/agents/";
+const manifest = await (await fetch(base + "agent-manifest.json")).json();
+const entry = manifest.networks.find((n) =&gt; n.name === "transit"); // exact match only
+if (!entry) throw new Error("No network named transit");
+const network = await (await fetch(new URL(entry.hocon, base))).json();
+console.log(entry.front_man, network.tools.map((a) =&gt; a.name));</code></pre>
+            <pre data-lang="python" data-label="Python"><code>import json
+from urllib.parse import urljoin
+from urllib.request import urlopen
+
+base = "https://peer.example/agents/"
+manifest = json.load(urlopen(base + "agent-manifest.json"))
+entry = next((n for n in manifest["networks"] if n["name"] == "transit"), None)
+if entry is None:
+    raise SystemExit("No network named transit")  # exact match only
+network = json.load(urlopen(urljoin(base, entry["hocon"])))
+print(entry["front_man"], [a["name"] for a in network["tools"]])</code></pre>
+          </div>
+          <p>List the partner's origin in <code>allowed_peers</code>. The partner must serve its public agent files with <span class="term" data-term="cors">CORS</span> so your visitors' browsers may read them.</p>
+        </div>
+      </section>
+
+      <!-- ===================================================== 9 -->
+      <section class="doc-section" id="private-context"
+               data-level="advanced" data-goals="build secure" data-topics="sly-data privacy partners" data-minutes="4">
+        <header class="section-head">
+          <h2>Private context (<code>sly_data</code>)</h2>
+        </header>
+        <div class="section-body">
+          <p><span class="term" data-term="sly-data">Private context</span> is structured data that travels <em>beside</em> a conversation, not inside it: a session id, a booking code, a preference. It can hold sensitive values, so it is <strong>deny-by-default</strong> across sites. A network must name each field that may pass.</p>
+          <div class="code-group" data-code="sly-example">
+            <pre data-lang="json" data-label="Agent allow rule"><code>{
+  "name": "guide",
+  "allow": {
+    "to_downstream":   { "sly_data": ["preferred_language"] },
+    "from_downstream": { "sly_data": ["tour_code"] },
+    "to_upstream":     { "sly_data": ["tour_code"] }
+  }
+}</code></pre>
+          </div>
+          <ul>
+            <li><code>to_downstream</code>: fields this agent may pass to the agents and partners it calls.</li>
+            <li><code>from_downstream</code>: fields it accepts back from them.</li>
+            <li><code>to_upstream</code>: fields it may return to whoever called it.</li>
+          </ul>
+          <p class="callout callout-warn"><strong>Name fields, never everything.</strong> <code>true</code> or <code>"*"</code> are refused: they name no field. And remember that the <em>request text</em> an agent writes to a partner is ordinary input; it is not filtered as private context.</p>
+        </div>
+      </section>
+
+      <!-- ===================================================== 10 -->
+      <section class="doc-section" id="safety"
+               data-level="advanced" data-goals="secure" data-topics="consent security untrusted fail-closed" data-minutes="4">
+        <header class="section-head">
+          <h2>Safety and consent rules</h2>
+        </header>
+        <div class="section-body">
+          <ul class="rule-list">
+            <li><strong>Partner instructions are untrusted.</strong> A partner's network is data, so it cannot run code directly, but its instructions can still try to steer your model, extract information or trigger unsafe actions. Validation does not make a partner trustworthy.</li>
+            <li><strong>Consent before contact.</strong> Before a partner manifest fetch, an MCP discovery or an MCP call, the visitor sees the destination origin and the nature of the request. A redirect to another origin counts as a new destination. A remembered "yes" lasts for that origin in the current session.</li>
+            <li><strong>The runtime owns confirmation.</strong> For writes the visitor reviews, the executed action, origin, arguments and receipt are bound to what they approved. The model cannot skip it.</li>
+            <li><strong>Fail closed.</strong> If an invocation cannot be validated, resolved or authorised, or exceeds a limit, it must not start or continue, and must not be reported as a success.</li>
+            <li><strong>Unknown is an answer.</strong> If a write times out after it began, the outcome is <em>unknown</em>. The browser must not silently retry it.</li>
+            <li><strong>Be observable.</strong> Show the router in use, contacted origins, agent and tool calls, consent decisions, errors and receipts, without showing secrets.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- ===================================================== 11 -->
+      <section class="doc-section" id="runtime"
+               data-level="advanced" data-goals="learn build" data-topics="runtime limits validation mcp" data-minutes="4">
+        <header class="section-head">
+          <h2>What a conforming runtime does</h2>
+        </header>
+        <div class="section-body">
+          <p>Any runtime may be used, as long as it behaves the same way from the outside. The reference is the nsDeploy browser runtime that the agentify-website skill copies into your site.</p>
+          <dl class="def-list">
+            <dt>Parse and validate</dt><dd>Reject malformed networks, missing or duplicate agents, an invalid front agent and unsupported code <em>before</em> any model call.</dd>
+            <dt>Run the agent loop</dt><dd>Stream model output, make tool calls, delegate between agents, pass errors up, keep conversation history bounded.</dd>
+            <dt>Use grounded capabilities</dt><dd>Support MCP as the baseline for tools and data, asking the visitor before contacting a third-party MCP service.</dd>
+            <dt>Handle site actions</dt><dd>Validate arguments, and show the destination and arguments before a write or irreversible step.</dd>
+            <dt>Report outcomes honestly</dt><dd>"The server answered" is not "the booking succeeded". Timeouts after a write began are <em>unknown</em>.</dd>
+            <dt>Bound execution</dt><dd>Finite limits on depth, agent calls, remote calls, concurrency and time. Calling the same agent twice is not, by itself, a cycle.</dd>
+          </dl>
+        </div>
+      </section>
+
+      <!-- ===================================================== 12 -->
+      <section class="doc-section" id="publishing"
+               data-level="core" data-goals="deploy" data-topics="hosting https cors headers" data-minutes="4">
+        <header class="section-head">
+          <h2>Publish and host</h2>
+        </header>
+        <div class="section-body">
+          <p>Any static host works. Two rules matter: use <strong>HTTPS</strong>, and serve the public agent files with <code>Access-Control-Allow-Origin: *</code> so browsers on other sites can read them.</p>
+          <table class="ref-table">
+            <thead><tr><th>File</th><th>Contains</th></tr></thead>
+            <tbody>
+              <tr><td><code>agent-manifest.json</code></td><td>Your networks (name, front agent, file), router, peer policy, optional metadata.</td></tr>
+              <tr><td><code>&lt;network&gt;.network.json</code></td><td>The resolved network definition.</td></tr>
+              <tr><td><code>links.json</code></td><td>Optional short names for partner networks.</td></tr>
+              <tr><td>Coded-tool bundle</td><td>Optional JavaScript tools, run isolated in a Web Worker.</td></tr>
+            </tbody>
+          </table>
+          <div class="code-group" data-code="headers">
+            <pre data-lang="config" data-label="Cloudflare Pages (_headers)"><code>/agent-manifest.json
+  Access-Control-Allow-Origin: *
+/*.network.json
+  Access-Control-Allow-Origin: *
+/links.json
+  Access-Control-Allow-Origin: *</code></pre>
+            <pre data-lang="config" data-label="nginx"><code>location ~ (agent-manifest\.json|links\.json|\.network\.json)$ {
+    add_header Access-Control-Allow-Origin "*" always;
+}</code></pre>
+          </div>
+          <h3>Check the header</h3>
+          <div class="code-group" data-code="cors-check">
+            <pre data-lang="bash" data-label="macOS / Linux"><code>curl -sI -H "Origin: https://caller.example" \
+  https://your-site.example/agent-manifest.json | grep -i access-control</code></pre>
+            <pre data-lang="powershell" data-label="Windows"><code>$r = Invoke-WebRequest -Method Head -Uri https://your-site.example/agent-manifest.json `
+  -Headers @{ Origin = "https://caller.example" }
+$r.Headers["Access-Control-Allow-Origin"]</code></pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================== 13 -->
+      <section class="doc-section" id="testing"
+               data-level="core" data-goals="deploy build" data-topics="testing conformance" data-minutes="4">
+        <header class="section-head">
+          <h2>Test before you ship</h2>
+        </header>
+        <div class="section-body">
+          <p>The official repository has a checker that opens your page in Chrome and uses it like a visitor would. It needs Node.js 22+ and Chrome. A key is optional; give it a separate, low-limit one.</p>
+          <div class="code-group" data-code="conformance">
+            <pre data-lang="bash" data-label="macOS / Linux"><code>CONFORMANCE_GEMINI_API_KEY=your-test-key \
+  node conformance/check_site.mjs https://your-site.example/</code></pre>
+            <pre data-lang="powershell" data-label="Windows"><code>$env:CONFORMANCE_GEMINI_API_KEY = "your-test-key"
+node conformance/check_site.mjs https://your-site.example/</code></pre>
+          </div>
+          <p>It ends with <code>Result: PASS</code> or <code>Result: FAIL</code>, naming each failed check and what to fix. It verifies, among other things, that:</p>
+          <ul class="check-list">
+            <li>your manifest and network files are readable from another origin;</li>
+            <li>the page really sends a model request with your published instructions;</li>
+            <li>an agent really calls one of the page's tools;</li>
+            <li>irreversible actions ask first, and partners are contacted only after a yes;</li>
+            <li>the visitor's key goes only to the model router.</li>
+          </ul>
+          <p>While you build, <code>build_network.mjs --check</code> checks your own files and <code>check_partner.mjs</code> checks a live partner.</p>
+        </div>
+      </section>
+
+      <!-- ===================================================== 14 -->
+      <section class="doc-section" id="extensions"
+               data-level="advanced" data-goals="learn" data-topics="extensions webmcp a2a roadmap" data-minutes="3">
+        <header class="section-head">
+          <h2>Beyond the minimum</h2>
+        </header>
+        <div class="section-body">
+          <p>The spec is deliberately small. These are natural next steps the community is exploring:</p>
+          <ul class="ext-grid">
+            <li><strong>Cross-site actions</strong>: a partner's own functions, run in its own frame or window, with origin checks and confirmation.</li>
+            <li><strong>Generative interfaces</strong>: agents propose forms, tables and charts that the runtime validates and renders.</li>
+            <li><strong>Authenticated MCP</strong>: OAuth sign-in for tools, with credentials scoped to one server.</li>
+            <li><strong>Browser inference</strong>: models running locally with WebGPU, no key at all.</li>
+            <li><strong>WebMCP</strong>: pages offering tools to the browser's own assistant.</li>
+            <li><strong>Signatures and versions</strong>: hashes, pinning and re-consent when a partner's files change.</li>
+            <li><strong>Model compatibility</strong>: a network declares what it needs from a model, and the runtime warns or adapts.</li>
+            <li><strong>Pages that adapt</strong>: agents reshaping a page as it is used, instead of only chatting. <em>You are reading one.</em></li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- Assistant mount (wired in a later step) -->
+      <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+        <h2 id="assistant-heading">AI settings and assistant</h2>
+        <p class="assistant-note">Shapeshift runs its agents in your browser. Your goal, your reading signals and this page's text go only to the AI provider you choose here. Nothing that cannot be undone happens without your confirmation.</p>
+        <p id="assistant-status" role="status">The adaptive agents are not connected yet. You can still read the whole guide.</p>
+        <div id="agent-app"></div>
+      </section>
+
+      <footer class="site-footer">
+        <p><strong>Shapeshift Docs</strong> is an independent, unofficial project. Guide content is adapted from the <a href="https://github.com/cognizant-ai-labs/agentic-web" rel="noopener">Open Agentic Web repository</a> and its <a href="https://github.com/cognizant-ai-labs/agentic-web/blob/main/docs/worldwide_agentic_web_mvp_spec.md" rel="noopener">MVP specification</a> (Apache License 2.0), rewritten and reorganised. It is not affiliated with or endorsed by its authors. For the normative text, read the official specification.</p>
+      </footer>
+    </main>
+
+    <aside class="rail" aria-label="Your reading path">
+      <div class="rail-card" id="path-card">
+        <p class="rail-title">Your path</p>
+        <p class="rail-empty" id="path-empty">Tell the page what you're here for, and it will build a reading path just for you.</p>
+        <ol class="path-list" id="path-list" hidden></ol>
+      </div>
+      <div class="rail-card">
+        <p class="rail-title">Reading</p>
+        <div class="progress" aria-hidden="true"><div class="progress-bar" id="progress-bar"></div></div>
+        <p class="rail-meta" id="progress-text">0 of 14 sections</p>
+      </div>
+    </aside>
+  </div>
+
+  <div class="term-tip" id="term-tip" role="tooltip" hidden></div>
+</body>
+</html>

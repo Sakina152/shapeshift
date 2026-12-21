@@ -1,0 +1,114 @@
+// Screenshot a page in headless Chrome with real device emulation, and report layout facts.
+//
+//   node tools/shot.mjs <url> <out.png> [--width 390] [--height 844] [--mobile] [--full]
+//                       [--eval "<js expression>"] [--dark|--light] [--wait 1500]
+//
+// Prints JSON: { innerWidth, scrollWidth, overflowX, evalResult }.
+// Needs Node 22+ (global WebSocket) and Chrome. Set CHROME to override the binary path.
+
+import { spawn } from "node:child_process";
+import { mkdtempSync, writeFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
+const args = process.argv.slice(2);
+const opt = (name, fallback) => {
+  const i = args.indexOf(`--${name}`);
+  return i >= 0 ? args[i + 1] : fallback;
+};
+const flag = (name) => args.includes(`--${name}`);
+const [url, out] = args.filter((a, i) => !a.startsWith("--") && !args[i - 1]?.match(/^--(width|height|eval|wait)$/));
+if (!url || !out) {
+  console.error("Usage: node tools/shot.mjs <url> <out.png> [--width N] [--height N] [--mobile] [--full] [--eval js] [--dark|--light] [--wait ms]");
+  process.exit(2);
+}
+const width = Number(opt("width", 1440));
+const height = Number(opt("height", 900));
+const wait = Number(opt("wait", 1500));
+
+const chromePath = process.env.CHROME || "C:/Program Files/Google/Chrome/Application/chrome.exe";
+const profile = mkdtempSync(join(tmpdir(), "shot-"));
+const chrome = spawn(chromePath, [
+  "--headless=new", "--disable-gpu", "--hide-scrollbars", "--no-first-run",
+  "--remote-debugging-port=0", `--user-data-dir=${profile}`, "about:blank",
+], { stdio: ["ignore", "ignore", "pipe"] });
+
+const wsUrl = await new Promise((resolve, reject) => {
+  let buf = "";
+  chrome.stderr.on("data", (d) => {
+    buf += d;
+    const m = buf.match(/DevTools listening on (ws:\/\/\S+)/);
+    if (m) resolve(m[1]);
+  });
+  setTimeout(() => reject(new Error("Chrome did not start")), 15000);
+});
+
+const ws = new WebSocket(wsUrl);
+await new Promise((r) => ws.addEventListener("open", r, { once: true }));
+let nextId = 0;
+const pending = new Map();
+const listeners = [];
+ws.addEventListener("message", (e) => {
+  const msg = JSON.parse(e.data);
+  if (msg.id && pending.has(msg.id)) {
+    const { resolve, reject } = pending.get(msg.id);
+    pending.delete(msg.id);
+    msg.error ? reject(new Error(msg.error.message)) : resolve(msg.result);
+  } else if (msg.method) {
+    listeners.forEach((fn) => fn(msg));
+  }
+});
+const send = (method, params = {}, sessionId) =>
+  new Promise((resolve, reject) => {
+    const id = ++nextId;
+    pending.set(id, { resolve, reject });
+    ws.send(JSON.stringify({ id, method, params, sessionId }));
+  });
+
+try {
+  const { targetId } = await send("Target.createTarget", { url: "about:blank" });
+  const { sessionId } = await send("Target.attachToTarget", { targetId, flatten: true });
+  const s = (m, p) => send(m, p, sessionId);
+  await s("Page.enable");
+  await s("Runtime.enable");
+  const consoleErrors = [];
+  listeners.push((msg) => {
+    if (msg.sessionId !== sessionId) return;
+    if (msg.method === "Runtime.exceptionThrown") consoleErrors.push(msg.params.exceptionDetails.exception?.description || msg.params.exceptionDetails.text);
+    if (msg.method === "Runtime.consoleAPICalled" && msg.params.type === "error") consoleErrors.push(msg.params.args.map((a) => a.value ?? a.description).join(" "));
+  });
+  await s("Emulation.setDeviceMetricsOverride", {
+    width, height, deviceScaleFactor: flag("mobile") ? 2 : 1, mobile: flag("mobile"),
+  });
+  if (flag("dark") || flag("light")) {
+    await s("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: flag("dark") ? "dark" : "light" }] });
+  }
+  const loaded = new Promise((r) => listeners.push((m) => m.method === "Page.loadEventFired" && m.sessionId === sessionId && r()));
+  await s("Page.navigate", { url });
+  await loaded;
+  await new Promise((r) => setTimeout(r, wait));
+
+  let evalResult;
+  if (opt("eval")) {
+    const r = await s("Runtime.evaluate", { expression: opt("eval"), awaitPromise: true, returnByValue: true });
+    evalResult = r.exceptionDetails ? `ERROR: ${r.exceptionDetails.exception?.description}` : r.result.value;
+    await new Promise((r2) => setTimeout(r2, wait));
+  }
+  const facts = (await s("Runtime.evaluate", {
+    expression: "({innerWidth, scrollWidth: document.documentElement.scrollWidth, scrollHeight: document.documentElement.scrollHeight})",
+    returnByValue: true,
+  })).result.value;
+
+  const shotParams = { format: "png" };
+  if (flag("full")) {
+    shotParams.captureBeyondViewport = true;
+    shotParams.clip = { x: 0, y: 0, width, height: Math.min(facts.scrollHeight, 12000), scale: 1 };
+  }
+  const { data } = await s("Page.captureScreenshot", shotParams);
+  writeFileSync(out, Buffer.from(data, "base64"));
+  console.log(JSON.stringify({ ...facts, overflowX: facts.scrollWidth > facts.innerWidth, evalResult, consoleErrors }, null, 2));
+} finally {
+  ws.close();
+  chrome.kill();
+  setTimeout(() => { try { rmSync(profile, { recursive: true, force: true }); } catch { /* Chrome may still hold files */ } }, 500);
+}
