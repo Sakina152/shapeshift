@@ -1,6 +1,6 @@
 // Build (or check) every site's agent files for one environment.
 //
-//   node scripts/build-all.mjs <local|prod> [--check]
+//   node scripts/build-all.mjs <local|prod> [--check] [--only docs,concepts,my-agent]
 //
 // 1. Renders the templates (scripts/render-env.mjs <env>): each sites/*/*.in file.
 // 2. For each site that has an agent-manifest.json and a <network>.hocon, checks that its
@@ -9,18 +9,35 @@
 //    .well-known/ and bridge/. With --check it writes nothing and fails when those files
 //    are out of date. For prod it also requires a _headers file that covers the public files.
 // Sites that do not exist yet are skipped with a note. Exits 1 when any site fails.
+// --only builds just those sites (templates are still rendered for all), so a Cloudflare
+// project for one site does not fail because another site is broken.
 
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { ROOT, SKILL, SKILL_SCRIPTS, SITES, environments, heading, runNode, siteState } from "./sites.mjs";
 
-const args = process.argv.slice(2);
-const check = args.includes("--check");
-const envName = args.find((arg) => !arg.startsWith("--"));
-const unknown = args.filter((arg) => arg.startsWith("--") && arg !== "--check");
 const envs = environments();
-if (!envName || !envs[envName] || unknown.length) {
-  console.error(`Usage: node scripts/build-all.mjs <${Object.keys(envs).join("|")}> [--check]`);
+const USAGE = `Usage: node scripts/build-all.mjs <${Object.keys(envs).join("|")}> [--check] [--only docs,concepts,my-agent]`;
+let check = false;
+let envName = null;
+let only = null;
+const argv = process.argv.slice(2);
+for (let i = 0; i < argv.length; i += 1) {
+  const arg = argv[i];
+  if (arg === "--check") check = true;
+  else if (arg === "--only" && argv[i + 1]) only = argv[++i].split(",").map((s) => s.trim()).filter(Boolean);
+  else if (!arg.startsWith("--") && envName === null) envName = arg;
+  else {
+    console.error(USAGE);
+    process.exit(2);
+  }
+}
+if (!envName || !envs[envName]) {
+  console.error(USAGE);
+  process.exit(2);
+}
+if (only && only.some((key) => !SITES.some((site) => site.key === key))) {
+  console.error(`Unknown site in --only. Known: ${SITES.map((s) => s.key).join(", ")}.`);
   process.exit(2);
 }
 if (!existsSync(join(SKILL_SCRIPTS, "build_network.mjs"))) {
@@ -85,7 +102,7 @@ if (render.status !== 0) {
 }
 
 const results = [];
-for (const site of SITES) {
+for (const site of SITES.filter((s) => !only || only.includes(s.key))) {
   heading(`${site.folder} (${site.network})`);
   const state = siteState(site);
   if (!state.ready) {
