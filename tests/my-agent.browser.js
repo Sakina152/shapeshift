@@ -186,6 +186,7 @@
       }
     }
     App.page.render();
+    App.page.formStatus("");
   }
 
   const failed = results.filter((r) => !r.ok);
