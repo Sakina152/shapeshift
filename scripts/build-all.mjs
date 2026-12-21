@@ -7,7 +7,7 @@
 //    runtime/ is an unchanged copy of vendor/agentify-website/runtime/, then runs the
 //    vendored build_network.mjs, which writes <network>.network.json, agent-mcp.json,
 //    .well-known/ and bridge/. With --check it writes nothing and fails when those files
-//    are out of date.
+//    are out of date. For prod it also requires a _headers file that covers the public files.
 // Sites that do not exist yet are skipped with a note. Exits 1 when any site fails.
 
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
@@ -66,6 +66,17 @@ function runtimeProblems(site) {
   return problems;
 }
 
+/** Check that the site's Cloudflare _headers file covers the public agent files. */
+function headersProblems(site) {
+  const file = join(ROOT, site.folder, "_headers");
+  if (!existsSync(file)) return [`${site.folder}/_headers is missing, so the host sends no CORS header (see docs/DEPLOY.md).`];
+  const text = readFileSync(file, "utf8");
+  const needed = ["/agent-manifest.json", `/${site.network}.network.json`, "/.well-known/", "/runtime/sandbox-worker.js"];
+  return needed
+    .filter((path) => !text.split(/\r?\n/).some((line) => line.trim().startsWith(path)))
+    .map((path) => `${site.folder}/_headers has no rule for ${path}.`);
+}
+
 heading(`Render templates for "${envName}"`);
 const render = runNode("scripts/render-env.mjs", [envName]);
 if (render.status !== 0) {
@@ -88,6 +99,13 @@ for (const site of SITES) {
     results.push({ site, outcome: "FAIL", note: "runtime/ is not the vendored copy" });
     continue;
   }
+  const headerIssues = headersProblems(site);
+  if (headerIssues.length && envName === "prod") {
+    for (const issue of headerIssues) console.error(`ERROR: ${issue}`);
+    results.push({ site, outcome: "FAIL", note: "_headers does not cover the public agent files" });
+    continue;
+  }
+  for (const issue of headerIssues) console.log(`WARNING: ${issue} (an error for prod builds)`);
   const buildArgs = [
     `${site.folder}/${site.network}.hocon`,
     "--manifest",
