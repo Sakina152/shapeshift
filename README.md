@@ -12,20 +12,24 @@ following the [MVP spec](https://github.com/cognizant-ai-labs/agentic-web/blob/m
 | Folder | What it is |
 | --- | --- |
 | `sites/docs/` | Site 1: the adaptive guide (front agent, reader profiler, page shaper) |
-| `sites/concepts/` | Site 2: Concepts Desk, a glossary partner network (planned) |
+| `sites/concepts/` | Site 2: Concepts Desk, a glossary partner network: 39 concepts, 10 comparisons, shared with every site |
 | `sites/my-agent/` | Site 3: My Study Agent, a reader's personal agent that calls the docs (planned) |
-| `packages/shapeshift/` | `shapeshift.js`, the reusable adaptive-page library (planned) |
+| `scripts/` | Build, serve and check every site per environment (`npm run build`, `serve`, `check`) |
+| `vendor/agentify-website/` | The official agentify skill, copied unchanged |
 | `tools/shot.mjs` | Headless Chrome screenshots with device emulation, for testing |
 
 ## Run locally
 
-Needs Node.js 22+. The reference server also sends CORS headers on the agent files.
+Needs Node.js 22+.
 
 ```shell
-node ../reference-repo/skills/agentify-website/scripts/serve_site.mjs sites/docs --port 8090
+npm run build    # render the local origins and build every site's network files
+npm run serve    # docs on 127.0.0.1:8090, Concepts Desk on localhost:8091, My Study Agent on [::1]:8092
+npm run check    # partner checks and the judges' conformance check on every site
 ```
 
-Open http://127.0.0.1:8090/.
+Open http://127.0.0.1:8090/. The three sites use three different local origins on purpose,
+so partner calls cross origins exactly as they do in production.
 
 Screenshot test (phone size):
 
@@ -37,9 +41,13 @@ node tools/shot.mjs http://127.0.0.1:8090/ shot.png --width 390 --height 844 --m
 
 - [x] Step 1: docs site, with 14 tagged sections, language-aware code samples, glossary tips and reading signals
 - [x] Step 2: 12 page actions (3 read, 8 undoable writes, 1 irreversible) with per-change undo; browser tests in `tests/actions.browser.js`
-- [ ] Step 3: agent network, runtime, AI settings
-- [ ] Step 4: deploy and conformance PASS
-- [ ] Steps 5–10: Concepts Desk, My Study Agent, signals, library + WebMCP, polish, submission
+- [x] Step 3: agent network (guide, reader profiler, page shaper), runtime, AI settings; conformance PASS locally
+- [x] Step 5: Concepts Desk partner site; the guide calls it after the reader's consent
+- [x] Shaped links: other sites' agents get a link that opens the guide already reshaped (no AI call on open)
+- [x] WebMCP: the guide's reversible actions are offered to the browser's own agent when it supports WebMCP
+- [ ] Step 6: My Study Agent, the reader's own agent that calls the docs
+- [ ] Step 4: deploy (Cloudflare Pages, see `docs/DEPLOY.md`)
+- [ ] Polish with a real model, then submission
 
 ## Credits
 
@@ -56,3 +64,4 @@ node tools/shot.mjs http://127.0.0.1:8090/ out.png --eval-file tests/actions.bro
 ```
 
 It runs every site action in headless Chrome, with no AI involved, and reports passed and failed checks.
+Also `tests/webmcp.browser.js` (docs) and `tests/concepts.browser.js` (Concepts Desk, port 8091).
