@@ -41,6 +41,21 @@ function resultsSinceUser(messages) {
 }
 
 const call = (name, args) => ({ tool: name, args });
+const SHAPE = {
+  code_language: "python",
+  shell: "powershell",
+  read_first: ["quickstart", "publishing", "testing"],
+  skip: ["overview", "extensions"],
+  skip_reason: "you want to ship today; come back later",
+  missing_terms: ["cors", "manifest"],
+  path: [
+    { section_id: "quickstart", why: "get a working site first" },
+    { section_id: "publishing", why: "put it online today" },
+    { section_id: "testing", why: "pass the judges' check" },
+  ],
+  path_title: "Live today",
+  reason: "you want your site live today",
+};
 const SHAPED = /https?:\/\/[^\s"'()<>\\]+\?shape=1[^\s"'()<>\\]*/;
 /** The first shaped link in any message, tool result or earlier answer. */
 const shapedLinkIn = (messages) => {
@@ -83,6 +98,11 @@ function nextStep(agent, messages, toolNames) {
     }
     return say(`Shapeshift Docs says: read the partner section first, then the manifest. [Open your shaped guide](${shapedLinkIn(messages)}): opening it reshapes the guide for you, with an Undo for every change. Want me to save it to your study plan?`);
   }
+  if (agent === "docs_guide" && /^About me and my goal/.test(String(userText)) && /From the page/.test(String(userText))) {
+    // The goal box sends the section list, so the guide reshapes in one call.
+    if (!has("website_apply_shape")) return call("website_apply_shape", SHAPE);
+    return say("I moved the quickstart and publishing sections up, switched the samples to Python and PowerShell, folded away what you can skip and built a reading path. Every change has an Undo in the bar above the guide.");
+  }
   if (agent === "docs_guide") {
     if (!has("page_shaper")) return call("page_shaper", { request: `Reader's words: "${String(userText).slice(0, 300)}"` });
     return say("I moved the quickstart and publishing sections up, switched the samples to Python and PowerShell, folded away what you can skip and built a reading path. Every change has an Undo in the bar above the guide.");
@@ -92,21 +112,7 @@ function nextStep(agent, messages, toolNames) {
       return { tools: [call("website_get_page_state", {}), call("website_get_reader_signals", {})] };
     }
     if (!has("website_apply_shape")) {
-      return call("website_apply_shape", {
-        code_language: "python",
-        shell: "powershell",
-        read_first: ["quickstart", "publishing", "testing"],
-        skip: ["overview", "extensions"],
-        skip_reason: "you want to ship today; come back later",
-        missing_terms: ["cors", "manifest"],
-        path: [
-          { section_id: "quickstart", why: "get a working site first" },
-          { section_id: "publishing", why: "put it online today" },
-          { section_id: "testing", why: "pass the judges' check" },
-        ],
-        path_title: "Live today",
-        reason: "you want your site live today",
-      });
+      return call("website_apply_shape", SHAPE);
     }
     return say("- code: Python, PowerShell\n- first: quickstart, publishing, testing\n- collapsed: overview, extensions\n- terms box: cors, manifest\n- path: Live today");
   }
