@@ -22,7 +22,7 @@
     return consent;
   };
   document.querySelector("#ask-partner").click();
-  const consents = await waitTurn(100000, /shape=1[\s\S]*save it\?|did not answer|Error/i);
+  const consents = await waitTurn(100000, /study plan\?|did not answer|Error/i);
   const answer = lastBot();
   const askSeconds = Math.round((Date.now() - t0) / 1000);
   document.querySelector("#ns-input").value = "save it";
@@ -33,7 +33,8 @@
     askSeconds,
     consentCardsClicked: consents,
     answer: answer.slice(0, 300),
-    shapedLink: (answer.match(/https?:\/\/\S+\?shape=1\S*/) || [""])[0],
+    shapedLink: [...document.querySelectorAll('#ns-msgs a[href*="shape=1"]')].map((a) => a.href)[0] || "",
+    linkLabel: document.querySelector('#ns-msgs a[href*="shape=1"]')?.textContent || "",
     nameLeaked: /Riya/.test(answer),
     saved: lastBot().slice(0, 120),
     planItems: plan?.length ?? document.querySelectorAll("#plan-list li, .plan-item").length,

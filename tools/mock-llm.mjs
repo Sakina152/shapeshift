@@ -68,7 +68,7 @@ function nextStep(agent, messages, toolNames) {
         note: "you want to add a partner site",
       });
     }
-    return say(`Read "Calling another site's agents" first, then "The site manifest". Shaped link: ${shapedLinkIn(messages)}`);
+    return say(`Read "Calling another site's agents" first, then "The site manifest". [Open the guide shaped for this reader](${shapedLinkIn(messages)})`);
   }
   if (agent === "study_buddy") {
     if (/save it/i.test(String(userText))) {
@@ -81,7 +81,7 @@ function nextStep(agent, messages, toolNames) {
     if (!has("shapeshift_docs")) {
       return call("shapeshift_docs", { request: "Reader: Python, Windows, new to agents, wants to add a partner site. What to read + shaped link?" });
     }
-    return say(`Shapeshift Docs says: read the partner section first, then the manifest. Your shaped guide: ${shapedLinkIn(messages)} Want me to save it?`);
+    return say(`Shapeshift Docs says: read the partner section first, then the manifest. [Open your shaped guide](${shapedLinkIn(messages)}): opening it reshapes the guide for you, with an Undo for every change. Want me to save it to your study plan?`);
   }
   if (agent === "docs_guide") {
     if (!has("page_shaper")) return call("page_shaper", { request: `Reader's words: "${String(userText).slice(0, 300)}"` });
