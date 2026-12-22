@@ -113,10 +113,34 @@ export class AssistantMount {
       Docs.page.setStatus("The chat is not ready yet. Try again in a moment.");
       return;
     }
-    input.value = `About me and my goal: ${goal}\nPlease reshape the guide for me.`;
+    input.value = AssistantMount.goalMessage(goal);
     input.dispatchEvent(new Event("input", { bubbles: true }));
     send.click();
     Docs.page.setStatus("Shaping the page for you… changes appear below as the agents work.");
+  }
+
+  /**
+   * The goal box's message: the reader's goal, plus a compact copy of the page's section
+   * list and their reading so far, so the guide can reshape in one model call instead of
+   * reading the page first (free models take 10-20 s a call; a turn gets 90 s).
+   * It holds only what the page already shows and the reading signals the agents may read.
+   *
+   * :param goal: The reader's words.
+   * :return: The chat message.
+   */
+  static goalMessage(goal) {
+    const sections = Docs.page.getOutline()
+      .map((s) => `${s.id} (${s.level}, ${s.minutes}m${s.read ? ", read" : ""}${s.collapsed ? ", collapsed" : ""})`)
+      .join(", ");
+    const sig = Docs.page.getReaderSignals();
+    const reading = [
+      sig.sectionsRead.length && `read ${sig.sectionsRead.join(", ")}`,
+      sig.copiedCode.length && `copied ${[...new Set(sig.copiedCode.map((c) => c.language ?? c))].join(", ")} code`,
+      sig.codeTabsChosen.length && `chose ${[...new Set(sig.codeTabsChosen.map((c) => c.language ?? c))].join(", ")} tabs`,
+      sig.termsLookedUp.length && `looked up ${sig.termsLookedUp.join(", ")}`,
+    ].filter(Boolean).join("; ") || "nothing yet";
+    return `About me and my goal: ${goal}\nPlease reshape the guide for me.\n\n`
+      + `From the page: sections in order: ${sections}. My reading so far: ${reading}.`;
   }
 
   /**
