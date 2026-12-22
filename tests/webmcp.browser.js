@@ -4,7 +4,7 @@
   const tools = {};
   const names = registerWebMcp({ registerTool: (t) => { tools[t.name] = t; } });
   const out = [];
-  out.push(["12 tools, no send_feedback", names.length === 12 && !tools.send_feedback, names.length]);
+  out.push(["13 tools (every action but send_feedback)", names.length === 13 && !tools.send_feedback, names.length]);
   out.push(["reads are readOnly", tools.get_page_state.annotations.readOnlyHint === true && tools.move_sections_first.annotations.readOnlyHint === false]);
   const st = JSON.parse((await tools.get_page_state.execute({})).content[0].text);
   out.push(["state via WebMCP", st.sections.length === 14]);

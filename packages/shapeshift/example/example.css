@@ -1,0 +1,29 @@
+/* The example site's own look. The adaptive states come from ../shapeshift.css. */
+:root { --ss-adapt: #1b6fb3; --ss-adapt-soft: #e4f0fa; --surface: #fff; font-family: system-ui, sans-serif; color: var(--ss-ink); background: #fbfaf7; }
+a { color: var(--ss-accent); }
+[data-shapeshift=bar] strong { color: var(--ss-adapt); }
+body { margin: 0; line-height: 1.55; }
+.top { padding: 18px 20px; border-bottom: 1px solid var(--ss-line); }
+.brand { margin: 0; font-weight: 800; font-size: 1.3rem; }
+.brand span { font-weight: 400; color: var(--ss-ink-3); }
+.aside { margin: 4px 0 0; color: var(--ss-ink-2); font-size: 0.9rem; }
+.tools { display: flex; flex-wrap: wrap; gap: 10px; padding: 12px 20px; }
+button { color: inherit; }
+.tools button, [data-shapeshift=undo-all] { font: inherit; font-size: 0.85rem; padding: 5px 10px; border: 1px solid var(--ss-line); border-radius: 6px; background: var(--surface); cursor: pointer; }
+.tools button[aria-pressed=true] { background: var(--ss-adapt); color: #fff; border-color: var(--ss-adapt); }
+#try-link { background: var(--ss-adapt-soft); color: var(--ss-adapt); font-weight: 600; }
+[data-shapeshift=undo-all] { margin-left: 10px; padding: 2px 10px; }
+main { max-width: 760px; padding: 0 20px 40px; }
+.doc-section { border: 1px solid var(--ss-line); border-radius: 10px; padding: 16px 20px; margin: 14px 0; background: var(--surface); }
+.doc-section h2 { margin: 0; font-size: 1.2rem; }
+pre { background: #1f2330; color: #eef; padding: 12px 14px; border-radius: 0 6px 6px 6px; overflow-x: auto; margin: 0 0 12px; }
+.tip { position: absolute; max-width: 300px; background: #1f2330; color: #fff; padding: 8px 10px; border-radius: 6px; font-size: 0.85rem; }
+.tip strong { display: block; }
+.term { border-bottom: 1px dotted currentColor; cursor: help; }
+[data-shapeshift=path] { border: 1px solid var(--ss-line); border-radius: 10px; padding: 12px 16px; background: var(--surface); }
+[data-shapeshift=path] p { margin: 0 0 6px; font-weight: 700; }
+.foot { color: var(--ss-ink-3); font-size: 0.85rem; }
+@media (prefers-color-scheme: dark) {
+  :root { --ss-adapt: #6cb8f0; --ss-adapt-soft: #16293a; --surface: #1d1c25; background: #15141b; }
+  .tools button[aria-pressed=true] { color: #0c1a26; }
+}

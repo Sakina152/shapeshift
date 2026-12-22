@@ -1,0 +1,107 @@
+/* shapeshift.css: default look for the states shapeshift.js adds to a page.
+ *
+ * Every rule is wrapped in :where(), so it has no specificity and any rule of your own
+ * site wins. Recolour it by setting these variables (on :root or any ancestor):
+ *
+ *   --ss-adapt        colour of "adapted for you" tags, the shape bar and the change flash
+ *   --ss-adapt-soft   background of tags, the shape bar and the "Before you start" box
+ *   --ss-accent       links and the "In plain words" heading
+ *   --ss-accent-soft  background of the "In plain words" box
+ *   --ss-ink, --ss-ink-2, --ss-ink-3   text, secondary text, muted text
+ *   --ss-muted        background of a collapsed section
+ *   --ss-line         borders
+ *   --ss-radius       corner radius of boxes
+ *   --ss-bar-top      sticky offset of the shape bar (height of your fixed header)
+ *
+ * The collapse rules assume the default markup (.doc-section, .section-head h2,
+ * .section-body); change those three selectors if your markup option differs.
+ */
+:root {
+  --ss-adapt: #0f8a6c;
+  --ss-adapt-soft: #e2f5ee;
+  --ss-accent: #5246d6;
+  --ss-accent-soft: #ecebff;
+  --ss-ink: #1d1b26;
+  --ss-ink-2: #4a4757;
+  --ss-ink-3: #77738a;
+  --ss-muted: #f0eee8;
+  --ss-line: #e3e0d8;
+  --ss-radius: 8px;
+  --ss-bar-top: 0px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ss-adapt: #4fd1ab;
+    --ss-adapt-soft: #143229;
+    --ss-accent: #8f86ff;
+    --ss-accent-soft: #2a2752;
+    --ss-ink: #ecebf3;
+    --ss-ink-2: #bdbacb;
+    --ss-ink-3: #8d89a1;
+    --ss-muted: #23222e;
+    --ss-line: #2e2c3b;
+  }
+}
+
+/* Sections changed for the reader */
+:where(.is-adapted) { border-color: color-mix(in srgb, var(--ss-adapt) 55%, var(--ss-line)); }
+:where(.adapted-tag) {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 0.75rem; font-weight: 600; color: var(--ss-adapt);
+  background: var(--ss-adapt-soft); border-radius: 999px; padding: 3px 10px; margin: 10px 0 0;
+}
+:where(.adapted-tag button, .link-btn) {
+  font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer;
+  text-decoration: underline; text-underline-offset: 3px;
+}
+:where(.link-btn) { font-weight: 600; color: var(--ss-accent); }
+@keyframes ss-flash { from { box-shadow: 0 0 0 4px color-mix(in srgb, var(--ss-adapt) 40%, transparent); } to { box-shadow: none; } }
+:where(.just-changed) { animation: ss-flash 1.4s ease-out; }
+
+/* Collapsed sections: the title stays, with the reason and a Show button */
+:where(.doc-section.is-collapsed .section-body) { display: none; }
+:where(.doc-section.is-collapsed) { background: var(--ss-muted); }
+:where(.doc-section.is-collapsed .section-head h2) { font-size: 1.05rem; color: var(--ss-ink-2); }
+:where(.collapsed-note) { display: flex; flex-wrap: wrap; gap: 4px; align-items: baseline; font-size: 0.85rem; color: var(--ss-ink-3); margin: 6px 0 0; }
+
+/* "Before you start" glossary box and "In plain words" box */
+:where(.prereq-box, .simplified) { border-radius: var(--ss-radius); padding: 14px 16px; margin: 14px 0; }
+:where(.prereq-box) { background: var(--ss-adapt-soft); }
+:where(.simplified) { background: var(--ss-accent-soft); }
+:where(.prereq-box h3, .simplified h3) { margin: 0 0 6px; font-size: 0.95rem; }
+:where(.prereq-box h3) { color: var(--ss-adapt); }
+:where(.simplified h3) { color: var(--ss-accent); }
+:where(.prereq-box dl) { margin: 0; }
+:where(.prereq-box dt) { font-weight: 700; color: var(--ss-ink); }
+:where(.prereq-box dd) { margin: 0 0 8px; color: var(--ss-ink-2); font-size: 0.92rem; }
+:where(.simplified p) { margin: 0 0 8px; color: var(--ss-ink); }
+:where(.simplified .simplified-note) { font-size: 0.8rem; color: var(--ss-ink-3); margin: 8px 0 0; }
+
+/* Shape bar: "Page shaped for you · 3 changes · Undo all" */
+:where([data-shapeshift=bar]) {
+  position: sticky; top: var(--ss-bar-top); z-index: 10;
+  background: var(--ss-adapt-soft); border: 1px solid color-mix(in srgb, var(--ss-adapt) 45%, var(--ss-line));
+  border-radius: var(--ss-radius); padding: 10px 14px; margin-bottom: 20px; color: var(--ss-ink-2);
+}
+:where([data-shapeshift=list]) { margin: 8px 0 0; padding-left: 18px; }
+:where([data-shapeshift=list] li) { display: flex; gap: 10px; justify-content: space-between; padding: 2px 0; }
+:where([hidden]) { display: none; }
+
+/* Reading path */
+:where([data-shapeshift=path-list]) { margin: 0; padding-left: 20px; font-size: 0.9rem; }
+:where([data-shapeshift=path-list] li) { margin-bottom: 6px; }
+:where(.path-why) { display: block; font-size: 0.8rem; color: var(--ss-ink-3); }
+:where(.path-total) { list-style: none; margin: 10px 0 0 -20px; font-size: 0.8rem; color: var(--ss-ink-3); }
+
+/* Code tabs and copy buttons */
+:where(.code-group) { position: relative; }
+:where(.code-group pre) { position: relative; }
+:where(.code-tabs) { display: flex; gap: 4px; flex-wrap: wrap; }
+:where(.code-tab) { font: inherit; font-size: 0.8rem; padding: 4px 10px; border: 1px solid var(--ss-line); border-radius: 6px 6px 0 0; background: none; color: var(--ss-ink-2); cursor: pointer; }
+:where(.code-tab[aria-selected=true]) { background: var(--ss-accent); border-color: var(--ss-accent); color: #fff; }
+:where(.code-label) { font-size: 0.8rem; color: var(--ss-ink-3); }
+:where(.copy-btn) { position: absolute; top: 8px; right: 8px; font: inherit; font-size: 0.72rem; color: inherit; background: transparent; border: 1px solid currentColor; border-radius: 6px; padding: 2px 8px; opacity: 0.75; cursor: pointer; }
+
+@media (prefers-reduced-motion: reduce) {
+  :where(.just-changed) { animation: none; }
+}

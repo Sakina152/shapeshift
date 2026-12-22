@@ -14,6 +14,7 @@ following the [MVP spec](https://github.com/cognizant-ai-labs/agentic-web/blob/m
 | `sites/docs/` | Site 1: the adaptive guide (front agent, reader profiler, page shaper) |
 | `sites/concepts/` | Site 2: Concepts Desk, a glossary partner network: 39 concepts, 10 comparisons, shared with every site |
 | `sites/my-agent/` | Site 3: My Study Agent, a reader's personal agent that calls the docs (planned) |
+| `packages/shapeshift/` | `shapeshift.js`: the reshaping logic as a reusable, dependency-free library any docs site can adopt (the docs site runs on it; `example/` is a second, invented docs site) |
 | `scripts/` | Build, serve and check every site per environment (`npm run build`, `serve`, `check`) |
 | `vendor/agentify-website/` | The official agentify skill, copied unchanged |
 | `tools/shot.mjs` | Headless Chrome screenshots with device emulation, for testing |
@@ -45,8 +46,9 @@ node tools/shot.mjs http://127.0.0.1:8090/ shot.png --width 390 --height 844 --m
 - [x] Step 5: Concepts Desk partner site; the guide calls it after the reader's consent
 - [x] Shaped links: other sites' agents get a link that opens the guide already reshaped (no AI call on open)
 - [x] WebMCP: the guide's reversible actions are offered to the browser's own agent when it supports WebMCP
-- [ ] Step 6: My Study Agent, the reader's own agent that calls the docs
-- [ ] Step 4: deploy (Cloudflare Pages, see `docs/DEPLOY.md`)
+- [x] Step 6: My Study Agent, the reader's own agent that calls the docs, with private context
+- [x] Step 4: deployed on Cloudflare Pages; conformance PASS on all three live sites
+- [x] `shapeshift.js` library; Content-Security-Policy with Trusted Types on every page; end-to-end tests with a stand-in model
 - [ ] Polish with a real model, then submission
 
 ## Credits

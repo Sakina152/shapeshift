@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>pebblesort docs (a shapeshift.js example)</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../shapeshift.css">
+  <link rel="stylesheet" href="example.css">
+  <script type="module" src="example.js"></script>
+</head>
+<body>
+  <header class="top">
+    <p class="brand">pebblesort <span>docs</span></p>
+    <p class="aside">A made-up command-line tool, here to show that
+      <a href="../README.md">shapeshift.js</a> works on any plain docs page.</p>
+  </header>
+
+  <div class="tools">
+    <button type="button" id="try-link">Open a sample shaped link</button>
+    <span class="prefs" role="group" aria-label="Config format">
+      <button type="button" data-pref="code" data-value="toml">TOML</button>
+      <button type="button" data-pref="code" data-value="yaml">YAML</button>
+    </span>
+    <span class="prefs" role="group" aria-label="Shell">
+      <button type="button" data-pref="shell" data-value="bash">macOS / Linux</button>
+      <button type="button" data-pref="shell" data-value="powershell">Windows</button>
+    </span>
+  </div>
+
+  <main id="docs">
+    <div data-shapeshift="bar" hidden>
+      <strong>Shaped for you · <span data-shapeshift="count">0 changes</span></strong>
+      <button type="button" data-shapeshift="undo-all">Undo all</button>
+      <ul data-shapeshift="list"></ul>
+    </div>
+
+    <nav data-shapeshift="path" hidden aria-label="Your reading path">
+      <p data-shapeshift="path-title">Your path</p>
+      <ol data-shapeshift="path-list"></ol>
+    </nav>
+
+    <section class="doc-section" id="install" data-level="intro" data-goals="start" data-topics="install" data-minutes="2">
+      <header class="section-head"><h2>Install pebblesort</h2></header>
+      <div class="section-body">
+        <p>pebblesort moves the files in a folder into sub-folders, following rules you write once.
+          It is a single program with no other parts to set up.</p>
+        <div class="code-group" data-code="install">
+          <pre data-lang="bash" data-label="macOS / Linux"><code>curl -fsSL https://example.com/pebblesort/install.sh | sh</code></pre>
+          <pre data-lang="powershell" data-label="Windows"><code>irm https://example.com/pebblesort/install.ps1 | iex</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <section class="doc-section" id="first-sort" data-level="intro" data-goals="start" data-topics="usage dry-run" data-minutes="3">
+      <header class="section-head"><h2>Your first sort</h2></header>
+      <div class="section-body">
+        <p>Point pebblesort at a folder. Start with a <span class="term" data-term="dry-run">dry run</span>:
+          it prints every move and changes nothing.</p>
+        <div class="code-group" data-code="first">
+          <pre data-lang="bash" data-label="macOS / Linux"><code>pebblesort ~/Downloads --dry-run</code></pre>
+          <pre data-lang="powershell" data-label="Windows"><code>pebblesort $HOME\Downloads --dry-run</code></pre>
+        </div>
+        <p>When the list looks right, run it again without <code>--dry-run</code>.</p>
+      </div>
+    </section>
+
+    <section class="doc-section" id="rules" data-level="core" data-goals="customise" data-topics="rules config glob" data-minutes="4">
+      <header class="section-head"><h2>Write your own rules</h2></header>
+      <div class="section-body">
+        <p>Rules live in a config file next to the folder. Each rule pairs a
+          <span class="term" data-term="glob">glob</span> with a destination folder. The first matching rule wins.</p>
+        <div class="code-group" data-code="rules">
+          <pre data-lang="toml" data-label="pebblesort.toml"><code>[[rule]]
+match = "*.pdf"
+to = "Documents"
+
+[[rule]]
+match = "*.{jpg,png}"
+to = "Pictures"</code></pre>
+          <pre data-lang="yaml" data-label="pebblesort.yaml"><code>rules:
+  - match: "*.pdf"
+    to: Documents
+  - match: "*.{jpg,png}"
+    to: Pictures</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <section class="doc-section" id="troubleshooting" data-level="advanced" data-goals="fix" data-topics="errors undo" data-minutes="3">
+      <header class="section-head"><h2>When something goes wrong</h2></header>
+      <div class="section-body">
+        <p>Every run writes a <span class="term" data-term="journal">journal</span>, so you can put files back:</p>
+        <div class="code-group" data-code="undo">
+          <pre data-lang="bash" data-label="macOS / Linux"><code>pebblesort undo ~/Downloads</code></pre>
+          <pre data-lang="powershell" data-label="Windows"><code>pebblesort undo $HOME\Downloads</code></pre>
+        </div>
+        <p>If a rule never matches, check its glob with <code>pebblesort explain &lt;file&gt;</code>.</p>
+      </div>
+    </section>
+
+    <p class="foot">Everything on this page is invented for the example. Apache-2.0.</p>
+  </main>
+
+  <div data-shapeshift="term-tip" class="tip" role="tooltip" hidden></div>
+</body>
+</html>
