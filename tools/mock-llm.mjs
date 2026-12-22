@@ -26,7 +26,7 @@ function agentOf(messages) {
   if (text.includes("You reshape the")) return "page_shaper";
   if (text.includes("help the Shapeshift Docs guide understand a reader")) return "reader_profiler";
   if (text.includes("You are the guide on")) return "docs_guide";
-  if (text.includes("study_buddy") || text.includes("study plan")) return "study_buddy";
+  if (text.includes("You are the reader's own study agent")) return "study_buddy";
   return "unknown";
 }
 
@@ -41,6 +41,15 @@ function resultsSinceUser(messages) {
 }
 
 const call = (name, args) => ({ tool: name, args });
+const SHAPED = /https?:\/\/[^\s"'()<>\\]+\?shape=1[^\s"'()<>\\]*/;
+/** The first shaped link in any message, tool result or earlier answer. */
+const shapedLinkIn = (messages) => {
+  for (const m of [...messages].reverse()) {
+    const found = String(typeof m.content === "string" ? m.content : JSON.stringify(m.content ?? "")).match(SHAPED);
+    if (found) return found[0];
+  }
+  return "";
+};
 const say = (text) => ({ text });
 
 /** The scripted next step for one agent. */
@@ -48,6 +57,32 @@ function nextStep(agent, messages, toolNames) {
   const done = resultsSinceUser(messages);
   const has = (name) => done.some((d) => d.name === name);
   const userText = [...messages].reverse().find((m) => m.role === "user")?.content ?? "";
+  if (agent === "docs_guide" && /^Reader:/i.test(String(userText).trim())) {
+    // Called by another site's agent: answer with a shaped link.
+    if (!has("website_get_page_state")) return call("website_get_page_state", {});
+    if (!has("website_make_shaped_link")) {
+      return call("website_make_shaped_link", {
+        code_language: "python", shell: "powershell",
+        read_first: ["partners", "manifest"], skip: ["overview"],
+        missing_terms: ["peer", "consent-card"], path_title: "Add a partner site",
+        note: "you want to add a partner site",
+      });
+    }
+    return say(`Read "Calling another site's agents" first, then "The site manifest". Shaped link: ${shapedLinkIn(messages)}`);
+  }
+  if (agent === "study_buddy") {
+    if (/save it/i.test(String(userText))) {
+      if (!has("website_add_to_study_plan")) {
+        return call("website_add_to_study_plan", { title: "Add a partner site", url: shapedLinkIn(messages), why: "Partner section first, with Python and PowerShell" });
+      }
+      return say("Saved to your study plan.");
+    }
+    if (!has("website_get_my_profile")) return call("website_get_my_profile", {});
+    if (!has("shapeshift_docs")) {
+      return call("shapeshift_docs", { request: "Reader: Python, Windows, new to agents, wants to add a partner site. What to read + shaped link?" });
+    }
+    return say(`Shapeshift Docs says: read the partner section first, then the manifest. Your shaped guide: ${shapedLinkIn(messages)} Want me to save it?`);
+  }
   if (agent === "docs_guide") {
     if (!has("page_shaper")) return call("page_shaper", { request: `Reader's words: "${String(userText).slice(0, 300)}"` });
     return say("I moved the quickstart and publishing sections up, switched the samples to Python and PowerShell, folded away what you can skip and built a reading path. Every change has an Undo in the bar above the guide.");
