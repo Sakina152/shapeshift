@@ -6,6 +6,9 @@
 //
 // --init-script runs a file in every document before the page's own scripts (for example
 // to point the agents at a local stand-in model with tools/mock-llm.mjs).
+// --csp "http://127.0.0.1:8090=sites/docs/_headers,..." adds the Content-Security-Policy
+// from each site's _headers ("/" block) to that origin's pages and frames, as Cloudflare
+// would; the local server does not send it. Violations are listed in consoleErrors.
 //
 // Prints JSON: { innerWidth, scrollWidth, overflowX, evalResult }.
 // Needs Node 22+ (global WebSocket) and Chrome. Set CHROME to override the binary path.
@@ -21,7 +24,7 @@ const opt = (name, fallback) => {
   return i >= 0 ? args[i + 1] : fallback;
 };
 const flag = (name) => args.includes(`--${name}`);
-const [url, out] = args.filter((a, i) => !a.startsWith("--") && !args[i - 1]?.match(/^--(width|height|eval|eval-file|init-script|wait)$/));
+const [url, out] = args.filter((a, i) => !a.startsWith("--") && !args[i - 1]?.match(/^--(width|height|eval|eval-file|init-script|csp|wait)$/));
 if (!url || !out) {
   console.error("Usage: node tools/shot.mjs <url> <out.png> [--width N] [--height N] [--mobile] [--full] [--eval js] [--dark|--light] [--wait ms]");
   process.exit(2);
@@ -34,7 +37,11 @@ const chromePath = process.env.CHROME || "C:/Program Files/Google/Chrome/Applica
 const profile = mkdtempSync(join(tmpdir(), "shot-"));
 const chrome = spawn(chromePath, [
   "--headless=new", "--disable-gpu", "--hide-scrollbars", "--no-first-run",
-  "--remote-debugging-port=0", `--user-data-dir=${profile}`, "about:blank",
+  "--remote-debugging-port=0", `--user-data-dir=${profile}`,
+  // Pages answered through --csp lose their address, so Chrome would treat them as public
+  // and block their calls to loopback (the stand-in model, local partners). Tests only.
+  ...(args.includes("--csp") ? ["--disable-features=LocalNetworkAccessChecks,BlockInsecurePrivateNetworkRequests,PrivateNetworkAccessSendPreflights"] : []),
+  "about:blank",
 ], { stdio: ["ignore", "ignore", "pipe"] });
 
 const wsUrl = await new Promise((resolve, reject) => {
@@ -69,6 +76,17 @@ const send = (method, params = {}, sessionId) =>
     ws.send(JSON.stringify({ id, method, params, sessionId }));
   });
 
+/** The Content-Security-Policy of the "/" block of a _headers file (the page). */
+function cspFromHeaders(text) {
+  let inAll = false;
+  for (const line of text.split(/\r?\n/)) {
+    if (/^\S/.test(line)) inAll = line.trim() === "/";
+    const m = inAll && line.match(/^\s+Content-Security-Policy:\s*(.+)$/);
+    if (m) return m[1].trim();
+  }
+  throw new Error("No Content-Security-Policy in the / block");
+}
+
 try {
   const { targetId } = await send("Target.createTarget", { url: "about:blank" });
   const { sessionId } = await send("Target.attachToTarget", { targetId, flatten: true });
@@ -86,6 +104,29 @@ try {
   });
   if (flag("dark") || flag("light")) {
     await s("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: flag("dark") ? "dark" : "light" }] });
+  }
+  await s("Log.enable");
+  listeners.push((msg) => {
+    if (msg.sessionId === sessionId && msg.method === "Log.entryAdded" && msg.params.entry.level === "error") consoleErrors.push(msg.params.entry.text);
+  });
+  if (opt("csp")) {
+    const policies = new Map(opt("csp").split(",").map((pair) => {
+      const at = pair.indexOf("=");
+      return [pair.slice(0, at), cspFromHeaders(readFileSync(pair.slice(at + 1), "utf8"))];
+    }));
+    await s("Fetch.enable", { patterns: [{ resourceType: "Document", requestStage: "Response" }] });
+    listeners.push(async (msg) => {
+      if (msg.sessionId !== sessionId || msg.method !== "Fetch.requestPaused") return;
+      const { requestId, request, responseHeaders = [], responseStatusCode } = msg.params;
+      const policy = policies.get(new URL(request.url).origin);
+      if (!policy || responseStatusCode >= 300) return s("Fetch.continueResponse", { requestId }).catch(() => {});
+      const { body, base64Encoded } = await s("Fetch.getResponseBody", { requestId });
+      await s("Fetch.fulfillRequest", {
+        requestId, responseCode: responseStatusCode,
+        responseHeaders: [...responseHeaders, { name: "Content-Security-Policy", value: policy }],
+        body: base64Encoded ? body : Buffer.from(body).toString("base64"),
+      }).catch(() => {});
+    });
   }
   if (opt("init-script")) {
     await s("Page.addScriptToEvaluateOnNewDocument", { source: readFileSync(opt("init-script"), "utf8") });
