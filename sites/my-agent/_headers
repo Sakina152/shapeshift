@@ -1,11 +1,24 @@
 # Cloudflare Pages response headers for this site (https://developers.cloudflare.com/pages/configuration/headers/).
 # Kept in sync with "Static hosting" in vendor/agentify-website/references/bundle_and_hosting.md.
 # Do not add X-Frame-Options or frame-ancestors: partner sites load bridge/action-bridge.html in a hidden frame.
-# A Content-Security-Policy for the page is planned; see docs/DEPLOY.md before adding one.
+# Page policy. connect-src allows any https: address, because readers bring their own AI
+# provider (BYOK) and the judges' checker may use any of them; it still blocks plain http,
+# inline and third-party scripts, and needs Trusted Types (the runtime's one policy).
+# Partner origins (Shapeshift Docs, and the Concepts Desk it may call in the same page) are allowed to be fetched and framed (their bridge).
+# Template: rendered by scripts/render-env.mjs from _headers.in; edit that file.
 
 /*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
+
+# The HTML pages only (the page and the bridge frame), so the sandbox worker keeps its
+# own policy below: Cloudflare would join two matching policies, and both would apply.
+/
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https: http://127.0.0.1:8090 http://localhost:8091 http://127.0.0.1:8099; frame-src http://127.0.0.1:8090 http://localhost:8091; worker-src 'self'; child-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; require-trusted-types-for 'script'; trusted-types agentify-website
+/index.html
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https: http://127.0.0.1:8090 http://localhost:8091 http://127.0.0.1:8099; frame-src http://127.0.0.1:8090 http://localhost:8091; worker-src 'self'; child-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; require-trusted-types-for 'script'; trusted-types agentify-website
+/bridge/*
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https: http://127.0.0.1:8090 http://localhost:8091 http://127.0.0.1:8099; frame-src http://127.0.0.1:8090 http://localhost:8091; worker-src 'self'; child-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; require-trusted-types-for 'script'; trusted-types agentify-website
 
 # Public agent files: other sites and the judges' checker read these from other origins.
 /agent-manifest.json

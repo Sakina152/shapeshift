@@ -1,0 +1,42 @@
+# Cloudflare Pages response headers for this site (https://developers.cloudflare.com/pages/configuration/headers/).
+# Kept in sync with "Static hosting" in vendor/agentify-website/references/bundle_and_hosting.md.
+# Do not add X-Frame-Options or frame-ancestors: partner sites load bridge/action-bridge.html in a hidden frame.
+# Page policy. connect-src allows any https: address, because readers bring their own AI
+# provider (BYOK) and the judges' checker may use any of them; it still blocks plain http,
+# inline and third-party scripts, and needs Trusted Types (the runtime's one policy).
+# Partner origins (Concepts Desk) are allowed to be fetched and framed (their bridge).
+# Template: rendered by scripts/render-env.mjs from _headers.in; edit that file.
+
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+
+# The HTML pages only (the page and the bridge frame), so the sandbox worker keeps its
+# own policy below: Cloudflare would join two matching policies, and both would apply.
+/
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https: {{CONCEPTS_ORIGIN}} {{LOCAL_TEST_ORIGINS}}; frame-src {{CONCEPTS_ORIGIN}}; worker-src 'self'; child-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; require-trusted-types-for 'script'; trusted-types agentify-website
+/index.html
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https: {{CONCEPTS_ORIGIN}} {{LOCAL_TEST_ORIGINS}}; frame-src {{CONCEPTS_ORIGIN}}; worker-src 'self'; child-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; require-trusted-types-for 'script'; trusted-types agentify-website
+/bridge/*
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https: {{CONCEPTS_ORIGIN}} {{LOCAL_TEST_ORIGINS}}; frame-src {{CONCEPTS_ORIGIN}}; worker-src 'self'; child-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; require-trusted-types-for 'script'; trusted-types agentify-website
+
+# Public agent files: other sites and the judges' checker read these from other origins.
+/agent-manifest.json
+  Access-Control-Allow-Origin: *
+/shapeshift_docs.network.json
+  Access-Control-Allow-Origin: *
+/links.json
+  Access-Control-Allow-Origin: *
+/agent-mcp.json
+  Access-Control-Allow-Origin: *
+# The two discovery files, .well-known/<protocol_name>.json and <protocol_name>-agent.json.
+/.well-known/*
+  Access-Control-Allow-Origin: *
+
+# The coded-tool worker runs with no network access (from bundle_and_hosting.md).
+/runtime/sandbox-worker.js
+  Content-Security-Policy: default-src 'none'; script-src blob:; connect-src 'none'; worker-src 'none'
+
+# The runtime imports .mjs modules; browsers run module scripts only with a JavaScript type.
+/runtime/generated/*
+  Content-Type: text/javascript; charset=utf-8
