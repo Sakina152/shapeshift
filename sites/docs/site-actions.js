@@ -62,6 +62,42 @@ class SiteActions {
       makeShapedLinkAction((shape) => Docs.shaper.makeShapedLink(shape)),
       // ------------------------------------------------------------ undoable writes
       {
+        name: "apply_shape",
+        description: "Reshape the whole guide for a reader in ONE call: code language and shell, sections to read first, sections they can skip (collapsed with a Show button), glossary terms to explain in a box above the first section, and a reading path. Give only the parts that apply. Everything is checked first, so a refusal changes nothing. Each part becomes its own change with its own Undo. Returns the change ids.",
+        effect: "write",
+        inputSchema: {
+          type: "object",
+          additionalProperties: false,
+          required: ["reason"],
+          properties: {
+            code_language: { type: "string", enum: ["js", "python"], description: "The reader's language, if known." },
+            shell: { type: "string", enum: ["bash", "powershell"], description: "bash for macOS or Linux, powershell for Windows, if known." },
+            read_first: { type: "array", minItems: 1, maxItems: 6, items: { type: "string", enum: SECTION_IDS }, description: "Sections to put at the top, most needed first. Section ids from website_get_page_state." },
+            skip: { type: "array", minItems: 1, maxItems: 6, items: { type: "string", enum: SECTION_IDS }, description: "Sections the reader already knows or does not need now. Never one in read_first or path." },
+            skip_reason: { type: "string", maxLength: 100, description: "Shown on each skipped section, written to the reader, e.g. \"you already know HTTP basics\"." },
+            missing_terms: { type: "array", minItems: 1, maxItems: 4, items: { type: "string", enum: TERM_IDS }, description: "Glossary term ids the reader likely lacks." },
+            path: {
+              type: "array",
+              minItems: 2,
+              maxItems: 6,
+              description: "The reading path, in order.",
+              items: {
+                type: "object",
+                additionalProperties: false,
+                required: ["section_id"],
+                properties: {
+                  section_id: { type: "string", enum: SECTION_IDS },
+                  why: { type: "string", maxLength: 90, description: "Why this step, for this reader." },
+                },
+              },
+            },
+            path_title: { type: "string", maxLength: 60, description: "A short title for the path." },
+            reason,
+          },
+        },
+        execute: (a) => Docs.shaper.applyShape(a),
+      },
+      {
         name: "move_sections_first",
         description: "Move sections to the top of the guide in the given order; all other sections keep their order below. Use it to put what the reader needs now first. The reader sees a tag with your reason and can undo it. Returns the change id.",
         effect: "write",
