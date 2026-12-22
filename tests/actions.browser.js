@@ -26,7 +26,7 @@
   const registered = [];
   registerActions({ register: (d) => registered.push(d) });
   registered.forEach((d) => walk(d.inputSchema, d.name));
-  check("registers 13 actions", registered.length === 13, registered.length);
+  check("registers 14 actions", registered.length === 14, registered.length);
   check("schemas use allowed keywords only", badKeys.length === 0, badKeys.join("; "));
   check("effects are valid", registered.every((d) => ["read", "write", "irreversible"].includes(d.effect)));
   check("only send_feedback is irreversible", registered.filter((d) => d.effect === "irreversible").map((d) => d.name).join() === "send_feedback");
@@ -47,6 +47,20 @@
   check("make_shaped_link builds a link", link.ok && lq.get("shape") === "1" && lq.get("first") === "quickstart,publishing" && lq.get("lang") === "python", JSON.stringify(link));
   const linkBad = Docs.shaper.makeShapedLink({ read_first: ["nope"] });
   check("make_shaped_link refuses unknown ids", linkBad.ok === false);
+
+  const clash = run("apply_shape", { read_first: ["quickstart"], skip: ["quickstart"], reason: "x" });
+  check("apply_shape refuses a skipped section that is also read first, changing nothing", clash.ok === false && clash.field === "skip" && Docs.shaper.changes.length === 0, JSON.stringify(clash));
+  const shaped = run("apply_shape", {
+    code_language: "python", shell: "powershell",
+    read_first: ["quickstart", "publishing"], skip: ["extensions"], skip_reason: "later",
+    missing_terms: ["cors"], path: [{ section_id: "quickstart", why: "start" }, { section_id: "publishing", why: "go live" }],
+    path_title: "Live today", reason: "you want to publish today",
+  });
+  check("apply_shape makes 5 undoable changes in one call", shaped.ok && shaped.change_ids.length === 5
+    && document.querySelector("#content > .doc-section").id === "quickstart"
+    && document.querySelector("#extensions").classList.contains("is-collapsed")
+    && document.querySelectorAll("#path-list li:not(.path-total)").length === 2, JSON.stringify(shaped));
+  Docs.shaper.resetPage();
 
   // 3. Writes.
   const r1 = run("move_sections_first", { section_ids: ["publishing", "testing"], reason: "you want to deploy today" });
