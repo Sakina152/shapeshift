@@ -48,8 +48,10 @@ plain `.hocon`.
   - Check a partner: `node vendor/agentify-website/scripts/check_partner.mjs <network URL> --origin <caller origin>`
 - Never run `build-all.mjs prod` in the shared working tree: the committed generated
   files are rendered for `local`. Cloudflare renders prod itself (`docs/DEPLOY.md`).
-- Each site has a Cloudflare `_headers` file (CORS on the public agent files); a new site
-  needs one too, with its own network file name.
+- Each site has a Cloudflare `_headers` file (CORS on the public agent files, and the
+  page's Content-Security-Policy), rendered from `_headers.in`: edit the `.in` file. A new
+  site needs one too, with its own network file name and partner origins. Test the policy
+  with `tools/shot.mjs --csp` (see "The page's Content-Security-Policy" in `docs/DEPLOY.md`).
 - The default router in every manifest is hosted Otari (`https://api.otari.ai/api/v1`,
   model `alibaba/qwen3.8-flash`), since judges have Otari keys. Visitors can pick Google AI
   Studio, Groq or OpenRouter in the runtime's settings panel.

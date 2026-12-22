@@ -254,17 +254,33 @@ Each site's `_headers` file, following "Static hosting" in
 `node scripts/build-all.mjs prod` refuses to build a site whose `_headers` misses one of
 these rules. A new site needs a copy of `_headers` with its own network file name.
 
-## A Content-Security-Policy for later
+## The page's Content-Security-Policy
 
-The spec asks for a restrictive Content-Security-Policy on the page. None is sent yet,
-because a wrong one silently breaks the chat. When you add one, add it to the `/*` block
-of `_headers` (the sandbox worker keeps its own, stricter rule), then test every flow in
-a browser: chat with each provider, the settings panel, "Connect with OpenRouter",
-"Connect with Otari", a partner call with its consent card, and the action test
-(`npm run test:actions`).
+Each site sends a Content-Security-Policy on its HTML pages (`/`, `/index.html` and the
+bridge frame `/bridge/*`), set in `sites/<site>/_headers.in`. `_headers` is rendered from
+it per environment, like the agent files, so the partner origins are right in both. It is
+not on `/*`, because Cloudflare joins two policies that match one path and the sandbox
+worker must keep only its own.
 
-Recommended starting point for **Shapeshift Docs** (one line in `_headers`, shown wrapped
-here):
+It differs from the strict draft below in one way: `connect-src` allows any `https:`
+address instead of a provider list. Readers bring their own provider (BYOK), and the
+judges' checker may route its model request to any of 13 providers; a list would fail
+those. The policy still blocks inline and third-party scripts, plain-http requests other
+than the listed partners, plugins, `<base>` changes and form posts elsewhere, and it
+requires Trusted Types (the runtime's single `agentify-website` policy).
+
+Test it locally (the local server does not send `_headers`): `tools/shot.mjs` adds each
+site's policy with `--csp`, for example
+
+```shell
+node tools/shot.mjs http://127.0.0.1:8090/ out.png --eval-file tests/actions.browser.js \
+  --csp "http://127.0.0.1:8090=sites/docs/_headers,http://localhost:8091=sites/concepts/_headers,http://[::1]:8092=sites/my-agent/_headers"
+```
+
+Violations then show in `consoleErrors`. The local render also allows the stand-in model
+at `http://127.0.0.1:8099` (`LOCAL_TEST_ORIGINS` in `config/environments.json`, empty in prod).
+
+The original strict draft, for reference:
 
 ```text
 Content-Security-Policy:
