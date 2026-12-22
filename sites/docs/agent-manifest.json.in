@@ -79,6 +79,7 @@
       "get_reader_signals",
       "get_section_text",
       "make_shaped_link",
+      "apply_shape",
       "move_sections_first",
       "set_sections_collapsed",
       "set_code_language",
