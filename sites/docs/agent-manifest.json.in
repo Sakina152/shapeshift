@@ -80,12 +80,7 @@
       "get_section_text",
       "make_shaped_link",
       "apply_shape",
-      "move_sections_first",
-      "set_sections_collapsed",
-      "set_code_language",
-      "add_prereq_box",
       "show_simplified_section",
-      "set_reading_path",
       "undo_change",
       "reset_page",
       "send_feedback"
