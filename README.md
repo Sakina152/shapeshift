@@ -64,4 +64,14 @@ node tools/shot.mjs http://127.0.0.1:8090/ out.png --eval-file tests/actions.bro
 ```
 
 It runs every site action in headless Chrome, with no AI involved, and reports passed and failed checks.
-Also `tests/webmcp.browser.js` (docs) and `tests/concepts.browser.js` (Concepts Desk, port 8091).
+Also `tests/webmcp.browser.js` (docs), `tests/concepts.browser.js` (Concepts Desk, port 8091)
+and `tests/my-agent.browser.js` (My Study Agent, port 8092).
+
+End to end, with no key: `tools/mock-llm.mjs` is a stand-in AI provider that plays a fixed
+script per agent, so the real runtime, networks, consent cards and page actions all run.
+
+```shell
+node tools/mock-llm.mjs --delay 3000      # in another terminal; --delay mimics a real model
+node tools/shot.mjs http://127.0.0.1:8090/ out.png --init-script tools/mock-llm-setup.js --eval-file tests/e2e-goal.browser.js
+node tools/shot.mjs "http://[::1]:8092/" out.png --init-script tools/mock-llm-setup.js --eval-file tests/e2e-study-agent.browser.js
+```
