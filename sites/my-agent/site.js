@@ -182,10 +182,7 @@ export class AssistantMount {
    */
   static reviewDetails(action) {
     if (action === "clear_my_profile") {
-      const preview = App.store.clearPreview();
-      if (!preview.has_profile && !preview.plan_items) {
-        return { refusal: "There is nothing saved to delete." };
-      }
+      // Always ask, even when nothing is saved: the details then say "None saved".
       return App.clearDetails();
     }
     return {};

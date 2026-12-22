@@ -233,7 +233,9 @@ export class Store {
   /** Delete the profile and the study plan. */
   static clearAll() {
     const before = Store.clearPreview();
-    if (!before.has_profile && !before.plan_items) return refuse("There is nothing saved to delete.", "profile");
+    if (!before.has_profile && !before.plan_items) {
+      return { ok: true, deleted_profile: false, deleted_plan_items: 0, note: "Nothing was saved, so nothing was deleted." };
+    }
     Store.write(KEYS.profile, null);
     Store.write(KEYS.plan, null);
     Store.lastRemoved = null;
