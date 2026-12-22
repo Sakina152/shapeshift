@@ -74,18 +74,57 @@ export class PageShaper {
   applyShapeFromUrl(search = location.search) {
     const shape = parseShape(search);
     if (!shape) return 0;
-    const reason = shape.note || "suggested by your study agent";
-    const before = this.changes.length;
-    if (shape.code_language || shape.shell) this.setCodeLanguage(shape.code_language, shape.shell);
-    if (shape.read_first.length) this.moveSectionsFirst(shape.read_first, reason);
-    if (shape.skip.length) this.setCollapsed(shape.skip, true, "your study agent thinks you can skip it for now");
-    if (shape.missing_terms.length && shape.read_first.length) this.addPrereqBox(shape.read_first[0], shape.missing_terms);
-    if (shape.read_first.length >= 2) {
-      this.setReadingPath(shape.read_first.map((id) => ({ section_id: id, why: "" })), shape.path_title || "Your path");
-    }
+    const result = this.applyShape({
+      ...shape,
+      path: shape.read_first.length >= 2 ? shape.read_first.map((id) => ({ section_id: id, why: "" })) : [],
+      reason: shape.note || "suggested by your study agent",
+      skip_reason: "your study agent thinks you can skip it for now",
+    });
     // Keep the address clean, so a reload or a bookmark shows the original guide.
     history.replaceState(null, "", location.pathname + location.hash);
-    return this.changes.length - before;
+    return result.ok ? result.change_ids.length : 0;
+  }
+
+  /**
+   * Reshape the guide in one step: code language, sections first, sections to skip, a
+   * "before you start" box and a reading path. Everything is checked before anything
+   * changes, so a refusal leaves the page as it was. Each part is its own change with
+   * its own Undo, exactly as if the separate actions had been called.
+   *
+   * :param shape: {code_language, shell, read_first, skip, skip_reason, missing_terms,
+   *   path: [{section_id, why}], path_title, reason}; every field optional.
+   * :returns: {ok, change_ids, done} or a refusal.
+   */
+  applyShape(shape = {}) {
+    const first = [...new Set(shape.read_first ?? [])];
+    const skip = [...new Set(shape.skip ?? [])];
+    const terms = [...new Set(shape.missing_terms ?? [])];
+    const path = (shape.path ?? []).filter((s) => s && s.section_id);
+    const unknown = (ids) => ids.filter((id) => !this.page.section(id));
+    if (unknown(first).length) return PageShaper.refuse(`No section ${unknown(first).join(", ")}.`, "read_first");
+    if (unknown(skip).length) return PageShaper.refuse(`No section ${unknown(skip).join(", ")}.`, "skip");
+    const pathIds = path.map((s) => s.section_id);
+    if (unknown(pathIds).length) return PageShaper.refuse(`No section ${unknown(pathIds).join(", ")}.`, "path");
+    const clash = skip.filter((id) => first.includes(id) || pathIds.includes(id));
+    if (clash.length) return PageShaper.refuse(`Do not skip a section the reader should read: ${clash.join(", ")}.`, "skip");
+    if (skip.length >= this.page.sectionIds().length) return PageShaper.refuse("Leave at least one section open.", "skip");
+    const badTerms = terms.filter((t) => !TERMS[t]);
+    if (badTerms.length) return PageShaper.refuse(`Unknown term ${badTerms.join(", ")}.`, "missing_terms");
+    const boxAt = first[0] ?? pathIds[0];
+    if (terms.length && !boxAt) return PageShaper.refuse("Missing terms need a section to read first.", "missing_terms");
+
+    const reason = PageShaper.clip(shape.reason || "picked for your goal", 100);
+    const ids = [];
+    const done = [];
+    const keep = (r, what) => {
+      if (r?.change_id) { ids.push(r.change_id); done.push(what); }
+    };
+    if (shape.code_language || shape.shell) keep(this.setCodeLanguage(shape.code_language, shape.shell), "code language");
+    if (first.length) keep(this.moveSectionsFirst(first, reason), "sections first");
+    if (skip.length) keep(this.setCollapsed(skip, true, shape.skip_reason || "you can skip this for now"), "sections collapsed");
+    if (terms.length) keep(this.addPrereqBox(boxAt, terms), "before-you-start box");
+    if (path.length) keep(this.setReadingPath(path, shape.path_title), "reading path");
+    return { ok: true, change_ids: ids, done: done.length ? `Changed: ${done.join(", ")}.` : "Nothing needed changing." };
   }
 
   // ---------------------------------------------------------------- reshaping
