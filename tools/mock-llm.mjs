@@ -74,7 +74,6 @@ function nextStep(agent, messages, toolNames) {
   const userText = [...messages].reverse().find((m) => m.role === "user")?.content ?? "";
   if (agent === "docs_guide" && /^Reader:/i.test(String(userText).trim())) {
     // Called by another site's agent: answer with a shaped link.
-    if (!has("website_get_page_state")) return call("website_get_page_state", {});
     if (!has("website_make_shaped_link")) {
       return call("website_make_shaped_link", {
         code_language: "python", shell: "powershell",
