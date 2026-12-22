@@ -3,6 +3,12 @@
 Paste each section into the matching Devpost field. Items marked TODO need a result we
 have not got yet (a real-model run, the video link).
 
+## Screenshots
+
+Drafts in `docs/screenshots/` (1–6, in story order), made locally with the stand-in model
+(`tools/mock-llm.mjs`); the chat header in 3 says "mock". Retake 3 and 4 on the live sites
+with a real model before submitting.
+
 ## Tagline
 
 Docs that read you back: a guide whose agents reshape the page for each reader, run in
