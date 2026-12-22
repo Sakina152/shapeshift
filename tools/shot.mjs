@@ -1,7 +1,11 @@
 // Screenshot a page in headless Chrome with real device emulation, and report layout facts.
 //
 //   node tools/shot.mjs <url> <out.png> [--width 390] [--height 844] [--mobile] [--full]
-//                       [--eval "<js expression>"] [--dark|--light] [--wait 1500]
+//                       [--eval "<js expression>"] [--eval-file f.js] [--init-script f.js]
+//                       [--dark|--light] [--wait 1500]
+//
+// --init-script runs a file in every document before the page's own scripts (for example
+// to point the agents at a local stand-in model with tools/mock-llm.mjs).
 //
 // Prints JSON: { innerWidth, scrollWidth, overflowX, evalResult }.
 // Needs Node 22+ (global WebSocket) and Chrome. Set CHROME to override the binary path.
@@ -17,7 +21,7 @@ const opt = (name, fallback) => {
   return i >= 0 ? args[i + 1] : fallback;
 };
 const flag = (name) => args.includes(`--${name}`);
-const [url, out] = args.filter((a, i) => !a.startsWith("--") && !args[i - 1]?.match(/^--(width|height|eval|eval-file|wait)$/));
+const [url, out] = args.filter((a, i) => !a.startsWith("--") && !args[i - 1]?.match(/^--(width|height|eval|eval-file|init-script|wait)$/));
 if (!url || !out) {
   console.error("Usage: node tools/shot.mjs <url> <out.png> [--width N] [--height N] [--mobile] [--full] [--eval js] [--dark|--light] [--wait ms]");
   process.exit(2);
@@ -82,6 +86,9 @@ try {
   });
   if (flag("dark") || flag("light")) {
     await s("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: flag("dark") ? "dark" : "light" }] });
+  }
+  if (opt("init-script")) {
+    await s("Page.addScriptToEvaluateOnNewDocument", { source: readFileSync(opt("init-script"), "utf8") });
   }
   const loaded = new Promise((r) => listeners.push((m) => m.method === "Page.loadEventFired" && m.sessionId === sessionId && r()));
   await s("Page.navigate", { url });
