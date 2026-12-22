@@ -61,7 +61,7 @@ export class SiteActions {
         execute: (a) => Store.addToPlan(a),
       },
       {
-        name: "remove_from_study_plan",
+        name: "unsave_from_study_plan",
         description: "Remove one saved link from the reader's study plan, by its item_id from website_get_study_plan. Only when the reader asks. The page shows her an Undo.",
         effect: "write",
         inputSchema: {

@@ -78,7 +78,7 @@
       "get_my_profile",
       "get_study_plan",
       "add_to_study_plan",
-      "remove_from_study_plan",
+      "unsave_from_study_plan",
       "clear_my_profile"
     ]
   }
