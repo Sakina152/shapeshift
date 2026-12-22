@@ -9,13 +9,7 @@
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="agent-manifest" href="agent-manifest.json">
   <link rel="stylesheet" href="styles.css">
-  <script>
-    // Apply a saved light or dark choice before the page paints.
-    try {
-      const saved = localStorage.getItem("concepts-theme");
-      if (saved === "light" || saved === "dark") document.documentElement.dataset.theme = saved;
-    } catch (error) { /* storage blocked: follow the system */ }
-  </script>
+  <script src="js/theme-early.js"></script>
   <script type="module" src="js/app.js"></script>
   <script type="module" src="site.js"></script>
 </head>
