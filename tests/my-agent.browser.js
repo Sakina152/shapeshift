@@ -131,20 +131,20 @@
     check("get_study_plan lists items with ids", plan.ok && plan.items.map((i) => i.item_id).join() === "p1,p2" && plan.items[0].url === new URL(docsLink).href, JSON.stringify(plan));
 
     // 8. Remove: by the agent and by the page's own button.
-    const badRemove = run("remove_from_study_plan", { item_id: "p99" });
+    const badRemove = run("unsave_from_study_plan", { item_id: "p99" });
     check("unknown item is refused", badRemove.ok === false && badRemove.field === "item_id" && Store.plan().length === 2);
-    const removed = run("remove_from_study_plan", { item_id: "p2" });
-    check("remove_from_study_plan removes it", removed.ok && Store.plan().length === 1 && planDom().length === 1, JSON.stringify(removed));
+    const removed = run("unsave_from_study_plan", { item_id: "p2" });
+    check("unsave_from_study_plan removes it", removed.ok && Store.plan().length === 1 && planDom().length === 1, JSON.stringify(removed));
     check("page offers Undo after a removal", !document.querySelector("#plan-undo").hidden && document.querySelector("#plan-undo-text").textContent.includes("<img"));
     document.querySelector("#plan-undo-button").click();
     check("Undo puts the link back in place", Store.plan().map((i) => i.id).join() === "p1,p2" && planDom().length === 2 && document.querySelector("#plan-undo").hidden, Store.plan().map((i) => i.id));
     check("nothing left to undo is refused", Store.undoRemove().ok === false);
-    run("remove_from_study_plan", { item_id: "p2" });
+    run("unsave_from_study_plan", { item_id: "p2" });
     run("add_to_study_plan", { title: "Temp", url: `${docsOrigin}/?shape=1&lang=js`, why: "" });
     planDom()[1]?.querySelector("button[data-remove]")?.click();
     check("page Remove button removes it", Store.plan().length === 1 && planDom().length === 1, Store.plan().length);
 
-    // 9. clear_my_profile: the dialog's words and details, and the refusal when empty.
+    // 9. clear_my_profile: the dialog's words and details, and asking even when empty.
     const content = AssistantMount.dialogContent({ action: "clear_my_profile", origin: location.origin, effect: "irreversible", arguments: {} });
     check("clear dialog has plain words", content.title.startsWith("Forget") && content.confirm === "Delete everything" && content.decline === "Keep my notebook");
     check("clear dialog lists what is deleted", content.details["Study plan"] === "1 saved link" && content.details["Learning profile"].includes("Python"), JSON.stringify(content.details));
@@ -171,8 +171,9 @@
     check("clear_my_profile deletes profile and plan", cleared.ok && cleared.deleted_profile && cleared.deleted_plan_items === 1 && !Store.profile() && !Store.plan().length, JSON.stringify(cleared));
     check("page forgets the name and plan", document.querySelector("#hello-name").textContent === "there" && planDom().length === 0 && !document.querySelector("#plan-empty").hidden);
     const again = run("clear_my_profile");
-    check("clearing nothing is refused", again.ok === false);
-    check("dialog refuses when nothing is saved", AssistantMount.dialogContent({ action: "clear_my_profile", origin: location.origin, effect: "irreversible", arguments: {} }).refusal === "There is nothing saved to delete.");
+    check("clearing nothing deletes nothing", again.ok === true && again.deleted_profile === false && again.deleted_plan_items === 0, JSON.stringify(again));
+    const emptyDialog = AssistantMount.dialogContent({ action: "clear_my_profile", origin: location.origin, effect: "irreversible", arguments: {} });
+    check("dialog still asks when nothing is saved", !emptyDialog.refusal, JSON.stringify(emptyDialog).slice(0, 200));
   } catch (error) {
     check("test ran without throwing", false, error.stack || error.message);
   } finally {
