@@ -13,6 +13,8 @@
     "check": "node scripts/check-all.mjs",
     "check:prod": "node scripts/check-all.mjs --prod",
     "serve": "node scripts/serve-all.mjs",
-    "test:actions": "node -e \"require('node:fs').mkdirSync('shots',{recursive:true})\" && node tools/shot.mjs http://127.0.0.1:8090/ shots/actions.png --eval-file tests/actions.browser.js"
+    "test:actions": "node -e \"require('node:fs').mkdirSync('shots',{recursive:true})\" && node tools/shot.mjs http://127.0.0.1:8090/ shots/actions.png --eval-file tests/actions.browser.js",
+    "sync:lib": "node scripts/sync-lib.mjs",
+    "test:example": "node -e \"require('node:fs').mkdirSync('shots',{recursive:true})\" && node tools/shot.mjs http://127.0.0.1:8096/example/ shots/example.png --eval-file packages/shapeshift/example/example.test.js"
   }
 }
