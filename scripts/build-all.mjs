@@ -8,6 +8,9 @@
 //    vendored build_network.mjs, which writes <network>.network.json, agent-mcp.json,
 //    .well-known/ and bridge/. With --check it writes nothing and fails when those files
 //    are out of date. For prod it also requires a _headers file that covers the public files.
+// 3. For the docs site, first copies the shapeshift.js library (packages/shapeshift/src)
+//    into sites/docs/js/lib/shapeshift/ (scripts/sync-lib.mjs); with --check it fails
+//    when that committed copy is stale.
 // Sites that do not exist yet are skipped with a note. Exits 1 when any site fails.
 // --only builds just those sites (templates are still rendered for all), so a Cloudflare
 // project for one site does not fail because another site is broken.
@@ -123,6 +126,13 @@ for (const site of SITES.filter((s) => !only || only.includes(s.key))) {
     continue;
   }
   for (const issue of headerIssues) console.log(`WARNING: ${issue} (an error for prod builds)`);
+  if (site.key === "docs") {
+    const sync = runNode("scripts/sync-lib.mjs", check ? ["--check"] : []);
+    if (sync.status !== 0) {
+      results.push({ site, outcome: "FAIL", note: "js/lib/shapeshift/ is not the packages/shapeshift copy" });
+      continue;
+    }
+  }
   const buildArgs = [
     `${site.folder}/${site.network}.hocon`,
     "--manifest",
