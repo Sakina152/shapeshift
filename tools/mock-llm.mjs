@@ -1,0 +1,132 @@
+// A stand-in AI provider for end-to-end tests with no key: an OpenAI-compatible
+// /v1/chat/completions endpoint (streaming) that plays a fixed script per agent.
+// It drives the real runtime through the real network, tools and page actions,
+// and logs every request with the agent, what it answered and the time.
+//
+//   node tools/mock-llm.mjs [--port 8099] [--delay 4000]
+//
+// --delay waits before each answer, to see whether a turn fits the runtime's 90 seconds
+// at the speed of a real model. Point a page at it with tools/mock-llm-setup.js.
+
+import { createServer } from "node:http";
+
+const args = process.argv.slice(2);
+const opt = (name, fallback) => {
+  const i = args.indexOf(`--${name}`);
+  return i >= 0 ? args[i + 1] : fallback;
+};
+const PORT = Number(opt("port", 8099));
+const DELAY = Number(opt("delay", 0));
+const started = Date.now();
+
+/** Which agent is asking, from its system prompt. */
+function agentOf(messages) {
+  const system = messages.find((m) => m.role === "system")?.content ?? "";
+  const text = typeof system === "string" ? system : JSON.stringify(system);
+  if (text.includes("You reshape the")) return "page_shaper";
+  if (text.includes("help the Shapeshift Docs guide understand a reader")) return "reader_profiler";
+  if (text.includes("You are the guide on")) return "docs_guide";
+  if (text.includes("study_buddy") || text.includes("study plan")) return "study_buddy";
+  return "unknown";
+}
+
+/** Tool results since the last user message, by tool name. */
+function resultsSinceUser(messages) {
+  const lastUser = messages.map((m) => m.role).lastIndexOf("user");
+  const calls = new Map();
+  for (const m of messages.slice(lastUser + 1)) {
+    for (const c of m.tool_calls ?? []) calls.set(c.id, c.function.name);
+  }
+  return messages.slice(lastUser + 1).filter((m) => m.role === "tool").map((m) => ({ name: calls.get(m.tool_call_id), content: m.content }));
+}
+
+const call = (name, args) => ({ tool: name, args });
+const say = (text) => ({ text });
+
+/** The scripted next step for one agent. */
+function nextStep(agent, messages, toolNames) {
+  const done = resultsSinceUser(messages);
+  const has = (name) => done.some((d) => d.name === name);
+  const userText = [...messages].reverse().find((m) => m.role === "user")?.content ?? "";
+  if (agent === "docs_guide") {
+    if (!has("page_shaper")) return call("page_shaper", { request: `Reader's words: "${String(userText).slice(0, 300)}"` });
+    return say("I moved the quickstart and publishing sections up, switched the samples to Python and PowerShell, folded away what you can skip and built a reading path. Every change has an Undo in the bar above the guide.");
+  }
+  if (agent === "page_shaper") {
+    if (!has("website_get_page_state")) {
+      return { tools: [call("website_get_page_state", {}), call("website_get_reader_signals", {})] };
+    }
+    if (!has("website_apply_shape")) {
+      return call("website_apply_shape", {
+        code_language: "python",
+        shell: "powershell",
+        read_first: ["quickstart", "publishing", "testing"],
+        skip: ["overview", "extensions"],
+        skip_reason: "you want to ship today; come back later",
+        missing_terms: ["cors", "manifest"],
+        path: [
+          { section_id: "quickstart", why: "get a working site first" },
+          { section_id: "publishing", why: "put it online today" },
+          { section_id: "testing", why: "pass the judges' check" },
+        ],
+        path_title: "Live today",
+        reason: "you want your site live today",
+      });
+    }
+    return say("- code: Python, PowerShell\n- first: quickstart, publishing, testing\n- collapsed: overview, extensions\n- terms box: cors, manifest\n- path: Live today");
+  }
+  return say(`(mock) no script for ${agent}; tools: ${toolNames.join(", ")}`);
+}
+
+/** Write one answer as an OpenAI streaming response. */
+function stream(res, step) {
+  const chunk = (delta, finish = null) =>
+    res.write(`data: ${JSON.stringify({ id: "mock", object: "chat.completion.chunk", created: 0, model: "mock", choices: [{ index: 0, delta, finish_reason: finish }] })}\n\n`);
+  chunk({ role: "assistant" });
+  const tools = step.tools ?? (step.tool ? [step] : []);
+  if (tools.length) {
+    tools.forEach((t, index) => chunk({ tool_calls: [{ index, id: `call_${Date.now()}_${index}`, type: "function", function: { name: t.tool, arguments: JSON.stringify(t.args) } }] }));
+    chunk({}, "tool_calls");
+  } else {
+    for (const part of step.text.match(/.{1,40}/gs)) chunk({ content: part });
+    chunk({}, "stop");
+  }
+  res.write("data: [DONE]\n\n");
+  res.end();
+}
+
+createServer((req, res) => {
+  res.setHeader("Access-Control-Allow-Origin", "*");
+  res.setHeader("Access-Control-Allow-Headers", "*");
+  res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
+  if (req.method === "OPTIONS") return res.writeHead(204).end();
+  if (req.method === "GET" && req.url.endsWith("/models")) {
+    res.setHeader("Content-Type", "application/json");
+    return res.end(JSON.stringify({ object: "list", data: [{ id: "mock", object: "model" }] }));
+  }
+  if (req.method !== "POST" || !req.url.endsWith("/chat/completions")) return res.writeHead(404).end();
+  let body = "";
+  req.on("data", (d) => (body += d));
+  req.on("end", () => {
+    const payload = JSON.parse(body || "{}");
+    const messages = payload.messages ?? [];
+    const toolNames = (payload.tools ?? []).map((t) => t.function?.name);
+    const agent = agentOf(messages);
+    const step = nextStep(agent, messages, toolNames);
+    const what = step.text ? "answer" : (step.tools ?? [step]).map((t) => t.tool).join(" + ");
+    const t = ((Date.now() - started) / 1000).toFixed(1);
+    console.log(`${t}s  ${agent.padEnd(15)} -> ${what}`);
+    setTimeout(() => {
+      if (payload.stream === false) {
+        res.setHeader("Content-Type", "application/json");
+        const tools = step.tools ?? (step.tool ? [step] : []);
+        const message = tools.length
+          ? { role: "assistant", content: null, tool_calls: tools.map((x, i) => ({ id: `call_${i}`, type: "function", function: { name: x.tool, arguments: JSON.stringify(x.args) } })) }
+          : { role: "assistant", content: step.text };
+        return res.end(JSON.stringify({ id: "mock", object: "chat.completion", model: "mock", choices: [{ index: 0, message, finish_reason: tools.length ? "tool_calls" : "stop" }] }));
+      }
+      res.writeHead(200, { "Content-Type": "text/event-stream", "Cache-Control": "no-cache" });
+      stream(res, step);
+    }, DELAY);
+  });
+}).listen(PORT, "127.0.0.1", () => console.log(`mock model on http://127.0.0.1:${PORT}/v1 (delay ${DELAY} ms)`));
