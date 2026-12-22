@@ -100,7 +100,7 @@
 :where(.code-tab) { font: inherit; font-size: 0.8rem; padding: 4px 10px; border: 1px solid var(--ss-line); border-radius: 6px 6px 0 0; background: none; color: var(--ss-ink-2); cursor: pointer; }
 :where(.code-tab[aria-selected=true]) { background: var(--ss-accent); border-color: var(--ss-accent); color: #fff; }
 :where(.code-label) { font-size: 0.8rem; color: var(--ss-ink-3); }
-:where(.copy-btn) { position: absolute; top: 8px; right: 8px; font-size: 0.72rem; cursor: pointer; }
+:where(.copy-btn) { position: absolute; top: 8px; right: 8px; font: inherit; font-size: 0.72rem; color: inherit; background: transparent; border: 1px solid currentColor; border-radius: 6px; padding: 2px 8px; opacity: 0.75; cursor: pointer; }
 
 @media (prefers-reduced-motion: reduce) {
   :where(.just-changed) { animation: none; }
