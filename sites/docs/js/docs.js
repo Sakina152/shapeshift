@@ -1,48 +1,74 @@
 // Shapeshift Docs: the page itself.
 //
-// DocsPage owns the guide's sections, code samples and reading signals. The buttons on
-// the page and (from step 2) the agents' site actions call the same methods, so the
+// The shapeshift.js library (js/lib/shapeshift/, a generated copy of packages/shapeshift)
+// owns the sections, code samples, glossary tips, reading signals and every reshaping
+// change. DocsPage adds what is particular to this guide: the level and time badges, the
+// table of contents, the reading progress, the goal bar and the partner links. The
+// page's buttons and the agents' site actions call the same library methods, so the
 // visitor and the assistant share one set of rules.
 
-import { TERMS } from "./terms.js";
-import { PageShaper } from "./shaper.js";
+import { createShapeshift } from "./lib/shapeshift/shapeshift.js";
+import { FEEDBACK_KINDS, LANGUAGES, SHELLS, TERMS } from "./guide-config.js";
 
 const PREFS_KEY = "shapeshift.prefs.v1";
-const DEFAULT_PREFS = { code: "js", shell: "bash" };
-// A section counts as read after this long mostly in view.
-const READ_AFTER_MS = 6000;
+const FEEDBACK_KEY = "shapeshift.feedback.v1";
 
 export class DocsPage {
   constructor(root = document) {
     this.root = root;
     this.sections = [...root.querySelectorAll(".doc-section")];
-    this.prefs = DocsPage.loadPrefs();
-    this.signals = {
-      startedAt: Date.now(),
-      goal: "",
-      read: new Set(),
-      dwellMs: Object.fromEntries(this.sections.map((s) => [s.id, 0])),
-      copied: [], // {section, lang}
-      termsLooked: new Set(),
-      tabSwitches: [], // {group, lang}
-    };
+    this.partners = [];
   }
 
-  /** Wire up every interactive part of the page. */
+  /** Wire up every interactive part of the page, then hand the sections to the library. */
   init() {
     this.renderSectionMeta();
     this.buildToc();
-    this.initCodeGroups();
-    this.initPrefButtons();
-    this.initTerms();
-    this.initReadingTracker();
+    this.shaper = createShapeshift({
+      root: this.root,
+      terms: TERMS,
+      languages: LANGUAGES,
+      shells: SHELLS,
+      storageKey: PREFS_KEY,
+      pageUrl: new URL("./", document.baseURI).href,
+      ui: {
+        bar: "#shape-bar",
+        count: "#shape-count",
+        list: "#shape-list",
+        undoAll: "#shape-undo-all",
+        paths: [
+          { list: "#path-list", empty: "#path-empty", title: "#path-title" },
+          { list: "#path-inline-list", title: "#path-inline-title", card: "#path-inline" },
+        ],
+        termTip: "#term-tip",
+        prefButtons: ".seg-btn",
+      },
+      feedback: { kinds: FEEDBACK_KINDS, deliver: DocsPage.deliverFeedback },
+      linkReason: "suggested by your study agent",
+      linkSkipReason: "your study agent thinks you can skip it for now",
+      extraState: () => ({ partnerPages: this.partners || [] }),
+      onLayout: () => this.buildToc(),
+      onVisible: (id) => this.highlightToc(id),
+      onRead: (id) => {
+        this.root.querySelector(`#toc a[data-target="${id}"]`)?.classList.add("is-read");
+        this.updateProgress();
+      },
+    });
     this.initGoalForm();
-    this.applyPrefs();
     this.updateProgress();
-    this.partners = [];
     this.loadPartners();
     this.showNetworkUrl();
     return this;
+  }
+
+  /** The reader's code preferences ({code, shell}), kept by the library. */
+  get prefs() {
+    return this.shaper.prefs;
+  }
+
+  /** The reading signals, kept by the library. */
+  get signals() {
+    return this.shaper.signals;
   }
 
   /** Show this site's network URL, resolved against wherever the page is served. */
@@ -59,19 +85,7 @@ export class DocsPage {
    * :return: A plain JSON list the agents can read.
    */
   getOutline() {
-    const ordered = [...this.root.querySelectorAll("#content > .doc-section")];
-    return ordered.map((el, index) => ({
-      id: el.id,
-      title: el.querySelector(".section-head h2").textContent.trim(),
-      position: index + 1,
-      level: el.dataset.level,
-      goals: el.dataset.goals.split(" "),
-      topics: el.dataset.topics.split(" "),
-      minutes: Number(el.dataset.minutes),
-      collapsed: el.classList.contains("is-collapsed"),
-      read: this.signals.read.has(el.id),
-      codeLanguages: [...new Set([...el.querySelectorAll("pre[data-lang]")].map((p) => p.dataset.lang))],
-    }));
+    return this.shaper.getOutline();
   }
 
   sectionIds() {
@@ -79,7 +93,16 @@ export class DocsPage {
   }
 
   section(id) {
-    return this.sections.find((s) => s.id === id) || null;
+    return this.shaper.section(id);
+  }
+
+  /**
+   * Switch code samples to a language ("code") or shell ("shell").
+   *
+   * :return: {ok, changed} or a refusal.
+   */
+  setPreference(pref, value) {
+    return this.shaper.setPreference(pref, value);
   }
 
   /** Show each section's level and reading time, read from its data tags. */
@@ -136,207 +159,14 @@ export class DocsPage {
       a.dataset.target = el.id;
       a.textContent = el.querySelector(".section-head h2").textContent.trim();
       if (el.classList.contains("is-collapsed")) a.classList.add("is-collapsed");
-      if (this.signals.read.has(el.id)) a.classList.add("is-read");
+      if (this.shaper?.signals.read.has(el.id)) a.classList.add("is-read");
       li.append(a);
       list.append(li);
     }
     toc.append(list);
   }
 
-  // ---------------------------------------------------------------- code samples
-
-  initCodeGroups() {
-    for (const group of this.root.querySelectorAll(".code-group")) {
-      const blocks = [...group.querySelectorAll(":scope > pre")];
-      blocks.forEach((pre) => DocsPage.addCopyButton(pre, () => this.recordCopy(pre)));
-      if (blocks.length < 2) {
-        const label = document.createElement("div");
-        label.className = "code-label";
-        label.textContent = blocks[0]?.dataset.label || "";
-        group.prepend(label);
-        continue;
-      }
-      const tabs = document.createElement("div");
-      tabs.className = "code-tabs";
-      tabs.setAttribute("role", "tablist");
-      blocks.forEach((pre, i) => {
-        const id = `${group.dataset.code}-${i}`;
-        pre.id = `panel-${id}`;
-        pre.setAttribute("role", "tabpanel");
-        const tab = document.createElement("button");
-        tab.type = "button";
-        tab.className = "code-tab";
-        tab.id = `tab-${id}`;
-        tab.setAttribute("role", "tab");
-        tab.setAttribute("aria-controls", pre.id);
-        tab.dataset.lang = pre.dataset.lang;
-        tab.textContent = pre.dataset.label;
-        tab.addEventListener("click", () => {
-          this.showBlock(group, i);
-          this.signals.tabSwitches.push({ group: group.dataset.code, lang: pre.dataset.lang });
-        });
-        tabs.append(tab);
-      });
-      group.prepend(tabs);
-      this.showBlock(group, 0);
-    }
-  }
-
-  showBlock(group, index) {
-    const blocks = [...group.querySelectorAll(":scope > pre")];
-    const tabs = [...group.querySelectorAll(".code-tab")];
-    blocks.forEach((pre, i) => (pre.hidden = i !== index));
-    tabs.forEach((tab, i) => {
-      tab.setAttribute("aria-selected", String(i === index));
-      tab.tabIndex = i === index ? 0 : -1;
-    });
-  }
-
-  static addCopyButton(pre, onCopy) {
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "copy-btn";
-    btn.textContent = "Copy";
-    btn.addEventListener("click", async () => {
-      try {
-        await navigator.clipboard.writeText(pre.querySelector("code").textContent);
-        btn.textContent = "Copied";
-      } catch {
-        btn.textContent = "Select and copy";
-      }
-      onCopy();
-      setTimeout(() => (btn.textContent = "Copy"), 1600);
-    });
-    pre.append(btn);
-  }
-
-  recordCopy(pre) {
-    const section = pre.closest(".doc-section")?.id || "";
-    this.signals.copied.push({ section, lang: pre.dataset.lang });
-  }
-
-  // ---------------------------------------------------------------- preferences
-
-  static loadPrefs() {
-    try {
-      return { ...DEFAULT_PREFS, ...JSON.parse(localStorage.getItem(PREFS_KEY) || "{}") };
-    } catch {
-      return { ...DEFAULT_PREFS };
-    }
-  }
-
-  savePrefs() {
-    try {
-      localStorage.setItem(PREFS_KEY, JSON.stringify(this.prefs));
-    } catch {
-      /* storage may be blocked; preferences then last for this visit only */
-    }
-  }
-
-  initPrefButtons() {
-    for (const btn of this.root.querySelectorAll(".seg-btn")) {
-      btn.addEventListener("click", () => this.setPreference(btn.dataset.pref, btn.dataset.value));
-    }
-  }
-
-  /**
-   * Switch code samples to a language or shell everywhere a matching sample exists.
-   *
-   * :param pref: "code" (js or python) or "shell" (bash or powershell).
-   * :param value: The language to prefer.
-   * :return: How many code groups changed.
-   */
-  setPreference(pref, value) {
-    if (!(pref in DEFAULT_PREFS)) return { ok: false, reason: `Unknown preference ${pref}` };
-    this.prefs[pref] = value;
-    this.savePrefs();
-    return { ok: true, changed: this.applyPrefs() };
-  }
-
-  applyPrefs() {
-    let changed = 0;
-    const wanted = new Set([this.prefs.code, this.prefs.shell]);
-    for (const group of this.root.querySelectorAll(".code-group")) {
-      const blocks = [...group.querySelectorAll(":scope > pre")];
-      const index = blocks.findIndex((pre) => wanted.has(pre.dataset.lang));
-      if (index >= 0 && blocks.length > 1) {
-        if (blocks[index].hidden) changed += 1;
-        this.showBlock(group, index);
-      }
-    }
-    for (const btn of this.root.querySelectorAll(".seg-btn")) {
-      btn.setAttribute("aria-pressed", String(this.prefs[btn.dataset.pref] === btn.dataset.value));
-    }
-    return changed;
-  }
-
-  // ---------------------------------------------------------------- glossary tips
-
-  initTerms() {
-    const tip = this.root.querySelector("#term-tip");
-    let hideTimer = null;
-    const show = (el) => {
-      const entry = TERMS[el.dataset.term];
-      if (!entry) return;
-      clearTimeout(hideTimer);
-      this.signals.termsLooked.add(el.dataset.term);
-      tip.replaceChildren();
-      const strong = document.createElement("strong");
-      strong.textContent = entry.term;
-      const p = document.createElement("span");
-      p.textContent = entry.short;
-      tip.append(strong, p);
-      tip.hidden = false;
-      const r = el.getBoundingClientRect();
-      const top = r.bottom + window.scrollY + 8;
-      const left = Math.min(r.left + window.scrollX, window.scrollX + document.documentElement.clientWidth - 320);
-      tip.style.top = `${top}px`;
-      tip.style.left = `${Math.max(8, left)}px`;
-    };
-    const hide = () => {
-      hideTimer = setTimeout(() => (tip.hidden = true), 120);
-    };
-    for (const el of this.root.querySelectorAll(".term")) {
-      el.tabIndex = 0;
-      el.setAttribute("aria-describedby", "term-tip");
-      el.addEventListener("mouseenter", () => show(el));
-      el.addEventListener("focus", () => show(el));
-      el.addEventListener("mouseleave", hide);
-      el.addEventListener("blur", hide);
-    }
-  }
-
-  // ---------------------------------------------------------------- reading signals
-
-  initReadingTracker() {
-    const visible = new Map();
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const e of entries) {
-          if (e.isIntersecting && e.intersectionRatio > 0.35) visible.set(e.target.id, true);
-          else visible.delete(e.target.id);
-        }
-        this.highlightToc([...visible.keys()][0]);
-      },
-      { threshold: [0, 0.35, 0.7] },
-    );
-    this.sections.forEach((s) => observer.observe(s));
-
-    let last = Date.now();
-    setInterval(() => {
-      const now = Date.now();
-      const step = document.visibilityState === "visible" ? now - last : 0;
-      last = now;
-      for (const id of visible.keys()) {
-        this.signals.dwellMs[id] += step;
-        if (!this.signals.read.has(id) && this.signals.dwellMs[id] >= READ_AFTER_MS) {
-          this.signals.read.add(id);
-          this.root.querySelector(`#toc a[data-target="${id}"]`)?.classList.add("is-read");
-          this.updateProgress();
-        }
-      }
-    }, 1000);
-  }
+  // ---------------------------------------------------------------- reading progress
 
   highlightToc(id) {
     for (const a of this.root.querySelectorAll("#toc a")) {
@@ -357,22 +187,7 @@ export class DocsPage {
    * :return: Plain JSON with no personal data beyond what the visitor typed as a goal.
    */
   getReaderSignals() {
-    const secondsOnPage = Math.round((Date.now() - this.signals.startedAt) / 1000);
-    const dwell = Object.entries(this.signals.dwellMs)
-      .filter(([, ms]) => ms >= 1000)
-      .map(([id, ms]) => ({ section: id, seconds: Math.round(ms / 1000) }));
-    const glanced = dwell.filter((d) => d.seconds < 3 && !this.signals.read.has(d.section)).map((d) => d.section);
-    return {
-      goal: this.signals.goal,
-      secondsOnPage,
-      sectionsRead: [...this.signals.read],
-      sectionsGlancedOver: glanced,
-      timePerSection: dwell,
-      copiedCode: this.signals.copied,
-      codeTabsChosen: this.signals.tabSwitches,
-      termsLookedUp: [...this.signals.termsLooked],
-      preferences: { ...this.prefs },
-    };
+    return this.shaper.getReaderSignals();
   }
 
   // ---------------------------------------------------------------- goal bar
@@ -393,7 +208,7 @@ export class DocsPage {
         input.focus();
         return;
       }
-      this.signals.goal = goal;
+      this.shaper.setGoal(goal);
       // site.js listens for this and asks the agents to shape the page.
       const handled = !document.dispatchEvent(
         new CustomEvent("shapeshift:goal", { detail: { goal }, cancelable: true }),
@@ -407,12 +222,34 @@ export class DocsPage {
   setStatus(text) {
     this.root.querySelector("#goal-status").textContent = text;
   }
+
+  // ---------------------------------------------------------------- feedback
+
+  /**
+   * Keep a feedback receipt in this browser's "maintainers' inbox". A demo: nothing
+   * leaves the browser.
+   *
+   * :param receipt: The library's receipt.
+   * :return: The delivery note the library adds to the receipt.
+   */
+  static deliverFeedback(receipt) {
+    const delivery = { delivery: "demo: stored in this browser's maintainers' inbox" };
+    try {
+      const outbox = JSON.parse(localStorage.getItem(FEEDBACK_KEY) || "[]");
+      outbox.push({ ...receipt, ...delivery });
+      localStorage.setItem(FEEDBACK_KEY, JSON.stringify(outbox));
+    } catch {
+      /* storage blocked: the receipt still stands for this visit */
+    }
+    return delivery;
+  }
 }
 
 const page = new DocsPage().init();
 
-// Docs.page reads the guide; Docs.shaper reshapes it. site-actions.js wraps both.
-export const Docs = { page, shaper: new PageShaper(page) };
+// Docs.page is the guide; Docs.shaper is the shapeshift.js instance that reads and
+// reshapes it. site-actions.js wraps both.
+export const Docs = { page, shaper: page.shaper };
 
 // A shaped link from another site's agent reshapes the page as it opens.
 const shapedChanges = Docs.shaper.applyShapeFromUrl();
