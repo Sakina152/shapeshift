@@ -150,7 +150,8 @@ createServer((req, res) => {
     const step = nextStep(agent, messages, toolNames);
     const what = step.text ? "answer" : (step.tools ?? [step]).map((t) => t.tool).join(" + ");
     const t = ((Date.now() - started) / 1000).toFixed(1);
-    console.log(`${t}s  ${agent.padEnd(15)} -> ${what}`);
+    const chars = (key) => JSON.stringify(payload[key] ?? "").length;
+    console.log(`${t}s  ${agent.padEnd(15)} -> ${what}   [~${Math.round(body.length / 4)} tokens: messages ~${Math.round(chars("messages") / 4)}, tools ~${Math.round(chars("tools") / 4)}]`);
     setTimeout(() => {
       if (payload.stream === false) {
         res.setHeader("Content-Type", "application/json");
