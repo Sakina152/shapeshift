@@ -107,3 +107,8 @@ body > dialog button { margin-right: 8px; }
     --ns-muted: #a9a5bb;
   }
 }
+
+/* The runtime's provider links in AI settings: lighter in dark mode, for contrast (WCAG AA). */
+@media (prefers-color-scheme: dark) {
+  #agent-app .ns-key-help a { color: #b5aeff; }
+}
