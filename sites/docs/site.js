@@ -141,7 +141,9 @@ export class AssistantMount {
       sig.codeTabsChosen.length && `chose ${[...new Set(sig.codeTabsChosen.map((c) => c.language ?? c))].join(", ")} tabs`,
       sig.termsLookedUp.length && `looked up ${sig.termsLookedUp.join(", ")}`,
     ].filter(Boolean).join("; ") || "nothing yet";
-    return `About me and my goal: ${goal}\nPlease reshape the guide for me.\n\n`
+    // The chat box is a one-line input, which drops line breaks: keep the parts apart with spaces.
+    const said = /[.!?]$/.test(goal.trim()) ? goal.trim() : `${goal.trim()}.`;
+    return `About me and my goal: ${said} Please reshape the guide for me. `
       + `From the page: sections in order: ${sections}. My reading so far: ${reading}.`;
   }
 
