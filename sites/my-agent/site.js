@@ -232,4 +232,6 @@ if (typeof window !== "undefined") {
     AssistantMount.ask(event.detail.question);
   });
   await AssistantMount.start();
+  // The runtime's chat box has only a placeholder; give it a name screen readers announce.
+  document.querySelector("#ns-input")?.setAttribute("aria-label", "Message to the agents");
 }

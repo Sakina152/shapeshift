@@ -290,4 +290,6 @@ export class AssistantMount {
 // Boot only in a browser. Node tests import this file to check the dialog's words.
 if (typeof window !== "undefined") {
   await AssistantMount.start();
+  // The runtime's chat box has only a placeholder; give it a name screen readers announce.
+  document.querySelector("#ns-input")?.setAttribute("aria-label", "Message to the agents");
 }
