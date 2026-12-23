@@ -7,15 +7,15 @@
    (Send while a turn is steered), so give both at least 4.5:1 contrast with white.
    --ns-accent also underlines the chat header. */
 #agent-app {
-  --ns-font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --ns-font: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --ns-bg: #ffffff;
-  --ns-fg: #1f2328;
-  --ns-primary: #5246d6;
-  --ns-accent: #0f7a60;
-  --ns-border: #e3e0d8;
+  --ns-fg: #141517;
+  --ns-primary: #c2410c;
+  --ns-accent: #a33200;
+  --ns-border: #d5d7dc;
   --ns-panelbg: #ffffff;
-  --ns-msgbg: #f0eee8;
-  --ns-muted: #59636e;
+  --ns-msgbg: #f2f3f5;
+  --ns-muted: #5c6068;
 }
 
 .assistant-panels {
@@ -97,18 +97,18 @@ body > dialog button { margin-right: 8px; }
 /* Shapeshift palette, dark mode. */
 @media (prefers-color-scheme: dark) {
   #agent-app {
-    --ns-bg: #1b1a24;
-    --ns-fg: #ecebf3;
-    --ns-primary: #5f55e0;
-    --ns-accent: #0f7a60;
-    --ns-border: #2e2c3b;
-    --ns-panelbg: #1b1a24;
-    --ns-msgbg: #23222e;
-    --ns-muted: #a9a5bb;
+    --ns-bg: #1c1d21;
+    --ns-fg: #eceef0;
+    --ns-primary: #c2410c;
+    --ns-accent: #a33200;
+    --ns-border: #30333a;
+    --ns-panelbg: #1c1d21;
+    --ns-msgbg: #25272c;
+    --ns-muted: #a3a7b0;
   }
 }
 
 /* The runtime's provider links in AI settings: lighter in dark mode, for contrast (WCAG AA). */
 @media (prefers-color-scheme: dark) {
-  #agent-app .ns-key-help a { color: #b5aeff; }
+  #agent-app .ns-key-help a { color: #ffb08a; }
 }
