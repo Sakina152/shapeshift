@@ -3,7 +3,10 @@
 // It drives the real runtime through the real network, tools and page actions,
 // and logs every request with the agent, what it answered and the time.
 //
-//   node tools/mock-llm.mjs [--port 8099] [--delay 4000]
+//   node tools/mock-llm.mjs [--port 8099] [--delay 4000] [--fail-summary]
+//
+// --fail-summary answers the guide's closing summary of a goal-box reshape with HTTP 429,
+// as a rate-limited free tier does, to test how the page reports it.
 //
 // --delay waits before each answer, to see whether a turn fits the runtime's 90 seconds
 // at the speed of a real model. Point a page at it with tools/mock-llm-setup.js.
@@ -17,6 +20,7 @@ const opt = (name, fallback) => {
 };
 const PORT = Number(opt("port", 8099));
 const DELAY = Number(opt("delay", 0));
+const FAIL_SUMMARY = args.includes("--fail-summary");
 const started = Date.now();
 
 /** Which agent is asking, from its system prompt. */
@@ -158,6 +162,10 @@ createServer((req, res) => {
     const chars = (key) => JSON.stringify(payload[key] ?? "").length;
     console.log(`${t}s  ${agent.padEnd(15)} -> ${what}   [~${Math.round(body.length / 4)} tokens: messages ~${Math.round(chars("messages") / 4)}, tools ~${Math.round(chars("tools") / 4)}]`);
     setTimeout(() => {
+      if (FAIL_SUMMARY && agent === "docs_guide" && step.text && /^About me and my goal/.test(String([...messages].reverse().find((m) => m.role === "user")?.content ?? ""))) {
+        res.writeHead(429, { "Content-Type": "application/json" });
+        return res.end(JSON.stringify({ error: { message: "Rate limit reached for model `mock` on tokens per minute (TPM)", type: "tokens", code: "rate_limit_exceeded" } }));
+      }
       if (payload.stream === false) {
         res.setHeader("Content-Type", "application/json");
         const tools = step.tools ?? (step.tool ? [step] : []);
