@@ -27,12 +27,9 @@ const pick = (describe, name, fallback) => (describe && describe[name]) || fallb
  * :param describe: Optional {make_shaped_link: "description"} override.
  */
 export function shapedLinkAction(vocab, build, describe) {
-  const ids = (what, max) => ({
-    type: "array",
-    maxItems: max,
-    items: { type: "string", enum: vocab.sectionIds },
-    description: what,
-  });
+  // Section ids are listed once in the description, not as an enum on every list:
+  // the build refuses unknown ids, and each repeat costs the model tokens on every call.
+  const ids = (what, max) => ({ type: "array", maxItems: max, items: { type: "string" }, description: what });
   const properties = {};
   if (Object.keys(vocab.languages).length) {
     properties.code_language = { type: "string", enum: Object.keys(vocab.languages), description: "The reader's programming language, if known." };
@@ -41,22 +38,22 @@ export function shapedLinkAction(vocab, build, describe) {
     properties.shell = { type: "string", enum: Object.keys(vocab.shells), description: `${hints(vocab.shells)}, if known.` };
   }
   Object.assign(properties, {
-    read_first: ids("Section ids the reader needs, in reading order (2 to 6 is best).", 6),
-    skip: ids("Section ids the reader already knows or does not need now.", 8),
+    read_first: ids("Sections the reader needs, in reading order (2 to 6).", 6),
+    skip: ids("Sections they know or do not need now.", 8),
   });
   if (vocab.termIds.length) {
     properties.missing_terms = {
       type: "array",
       maxItems: 4,
       items: { type: "string", enum: vocab.termIds },
-      description: "Glossary term ids the reader likely lacks, explained at the top of the first section.",
+      description: "Term ids the reader likely lacks.",
     };
   }
-  properties.path_title = { type: "string", maxLength: 60, description: "A short title for the reading path, e.g. \"Live today, Python first\"." };
-  properties.note = { type: "string", maxLength: 120, description: "A short reason shown to the reader on the moved sections." };
+  properties.path_title = { type: "string", maxLength: 60, description: "e.g. \"Live today, Python first\"" };
+  properties.note = { type: "string", maxLength: 120, description: "A short reason shown to the reader." };
   return {
     name: "make_shaped_link",
-    description: pick(describe, "make_shaped_link", "Make a link that opens this guide already shaped for one reader: code samples in their language, the sections they need moved first and set as their reading path, sections they can skip collapsed, and key terms explained first. Use it when a request describes a reader (what they know and want) and asks what to read or for a link to the guide. Use section ids from website_get_page_state. Opening the link calls no AI and every change has an Undo. Give the reader the url from the result."),
+    description: pick(describe, "make_shaped_link", `Make a link that opens this guide shaped for one reader (their language, sections first, sections to skip, terms explained), for a request that describes a reader and asks what to read or for a link. Opening it calls no AI; every change has an Undo. Give the url from the result. Section ids: ${vocab.sectionIds.join(", ")}.`),
     effect: "read",
     inputSchema: { type: "object", additionalProperties: false, properties },
     execute: (a) => build(a || {}),
@@ -113,7 +110,7 @@ export function siteActions(ss, options = {}) {
   const reason = {
     type: "string",
     maxLength: 100,
-    description: "A short reason the reader will see, written to them, e.g. \"you already know Python\".",
+    description: "A short reason shown to the reader, e.g. \"you already know Python\".",
   };
   const only = (cond, props) => (cond ? props : {});
 
@@ -138,7 +135,7 @@ export function siteActions(ss, options = {}) {
     // ------------------------------------------------------------ undoable writes
     {
       name: "apply_shape",
-      description: pick(d, "apply_shape", "Reshape the whole guide for a reader in ONE call: code language and shell, sections to read first, sections they can skip (collapsed with a Show button), glossary terms to explain in a box above the first section, and a reading path. Give only the parts that apply. Everything is checked first, so a refusal changes nothing. Each part becomes its own change with its own Undo. Returns the change ids."),
+      description: pick(d, "apply_shape", `Reshape the whole guide for a reader in ONE call; give only the parts that apply. A refusal changes nothing; each part gets its own Undo. Section ids: ${SECTION_IDS.join(", ")}.`),
       effect: "write",
       inputSchema: {
         type: "object",
@@ -147,26 +144,26 @@ export function siteActions(ss, options = {}) {
         properties: {
           ...only(hasLang, { code_language: { type: "string", enum: Object.keys(ss.languages), description: "The reader's language, if known." } }),
           ...only(hasShell, { shell: { type: "string", enum: Object.keys(ss.shells), description: `${hints(ss.shells)}, if known.` } }),
-          read_first: { type: "array", minItems: 1, maxItems: 6, items: { type: "string", enum: SECTION_IDS }, description: "Sections to put at the top, most needed first. Section ids from website_get_page_state." },
-          skip: { type: "array", minItems: 1, maxItems: 6, items: { type: "string", enum: SECTION_IDS }, description: "Sections the reader already knows or does not need now. Never one in read_first or path." },
-          skip_reason: { type: "string", maxLength: 100, description: "Shown on each skipped section, written to the reader, e.g. \"you already know HTTP basics\"." },
-          ...only(TERM_IDS.length, { missing_terms: { type: "array", minItems: 1, maxItems: 4, items: { type: "string", enum: TERM_IDS }, description: "Glossary term ids the reader likely lacks." } }),
+          read_first: { type: "array", minItems: 1, maxItems: 6, items: { type: "string" }, description: "Sections to put at the top, most needed first." },
+          skip: { type: "array", minItems: 1, maxItems: 6, items: { type: "string" }, description: "Sections to collapse; never one in read_first or path." },
+          skip_reason: { type: "string", maxLength: 100, description: "Shown on skipped sections, to the reader." },
+          ...only(TERM_IDS.length, { missing_terms: { type: "array", minItems: 1, maxItems: 4, items: { type: "string", enum: TERM_IDS }, description: "Terms to explain in a box above the first section." } }),
           path: {
             type: "array",
             minItems: 2,
             maxItems: 6,
-            description: "The reading path, in order.",
+            description: "A reading path, in order.",
             items: {
               type: "object",
               additionalProperties: false,
               required: ["section_id"],
               properties: {
-                section_id: { type: "string", enum: SECTION_IDS },
-                why: { type: "string", maxLength: 90, description: "Why this step, for this reader." },
+                section_id: { type: "string" },
+                why: { type: "string", maxLength: 90, description: "Why this step." },
               },
             },
           },
-          path_title: { type: "string", maxLength: 60, description: "A short title for the path." },
+          path_title: { type: "string", maxLength: 60 },
           reason,
         },
       },
@@ -311,16 +308,16 @@ export function siteActions(ss, options = {}) {
   if (fb && typeof fb.deliver === "function") {
     defs.push({
       name: "send_feedback",
-      description: pick(d, "send_feedback", "Send the reader's feedback about one section to the guide's maintainers. Only when the reader asks to send feedback; use their words. The browser shows the reader the section and message and asks them to confirm. Returns a receipt id."),
+      description: pick(d, "send_feedback", "Send the reader's feedback on one section to the maintainers, only when they ask; the browser asks them to confirm. Returns a receipt id."),
       effect: "irreversible",
       inputSchema: {
         type: "object",
         additionalProperties: false,
         required: ["section_id", "kind", "message"],
         properties: {
-          section_id: sectionId("The section the feedback is about."),
-          kind: { type: "string", enum: Object.keys(fb.kinds || { comment: "" }), description: "What kind of problem the reader reports." },
-          message: { type: "string", minLength: 5, maxLength: 500, description: "The reader's feedback, in their words." },
+          section_id: sectionId("The section."),
+          kind: { type: "string", enum: Object.keys(fb.kinds || { comment: "" }), },
+          message: { type: "string", minLength: 5, maxLength: 500, description: "Their words." },
         },
       },
       execute: (a) => ss.sendFeedback(a?.section_id, a?.kind, a?.message),
