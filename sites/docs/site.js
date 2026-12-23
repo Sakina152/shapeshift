@@ -113,6 +113,8 @@ export class AssistantMount {
       Docs.page.setStatus("The chat is not ready yet. Try again in a moment.");
       return;
     }
+    // Remember the changes already made, so a late provider error can still report the new ones.
+    AssistantMount.changesBeforeGoal = new Set(Docs.shaper.changes.map((c) => c.id));
     input.value = AssistantMount.goalMessage(goal);
     input.dispatchEvent(new Event("input", { bubbles: true }));
     send.click();
@@ -144,6 +146,25 @@ export class AssistantMount {
   }
 
   /**
+   * The goal bar's status for a chat reply. When the provider failed after the page was
+   * already reshaped (a rate limit on the closing summary, say), lead with what changed,
+   * so the reader does not think nothing happened or retry for no reason.
+   *
+   * :param text: The latest reply.
+   * :return: The status line.
+   */
+  static statusFor(text) {
+    const before = AssistantMount.changesBeforeGoal;
+    const made = before ? Docs.shaper.changes.filter((c) => !before.has(c.id)).length : 0;
+    if (text.startsWith("⚠") && made) {
+      const why = text.replace(/^⚠️?\s*/, "").split(/ It said:/)[0];
+      return `Your page was reshaped: ${made} change${made === 1 ? "" : "s"}, each with an Undo. `
+        + `The agents stopped before their summary, so no need to retry. (${why.slice(0, 160)})`;
+    }
+    return text.length > 320 ? `${text.slice(0, 319)}…` : text;
+  }
+
+  /**
    * Show the agents' latest chat reply under the goal bar too, so a reader at the top of
    * the page sees what changed without scrolling to the chat.
    */
@@ -159,7 +180,7 @@ export class AssistantMount {
         const last = replies[replies.length - 1];
         const text = last?.textContent.trim();
         if (text && text !== AssistantMount.GREETING) {
-          Docs.page.setStatus(text.length > 320 ? `${text.slice(0, 319)}…` : text);
+          Docs.page.setStatus(AssistantMount.statusFor(text));
         }
       }, 700);
     });
